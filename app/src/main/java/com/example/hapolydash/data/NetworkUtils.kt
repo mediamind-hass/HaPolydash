@@ -1,4 +1,4 @@
-package com.example.myapplication.data
+package com.example.hapolydash.data
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -22,7 +22,7 @@ object NetworkUtils {
                 override fun onAvailable(network: Network) {
                     super.onAvailable(network)
                     connectivityManager.bindProcessToNetwork(network)
-                    Log.d(TAG, "Successfully bound process to local Wi-Fi/Ethernet network via NetworkUtils (.removeCapability(NET_CAPABILITY_INTERNET))")
+                    Log.d(TAG, "Successfully bound process to local network")
                 }
             })
         } catch (e: Exception) {

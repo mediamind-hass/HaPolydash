@@ -1,4 +1,4 @@
-# HADashboard 🏠
+# Ha Polydash 🏠
 
 An Android App & Home Screen Widget (built with **Jetpack Compose** & **Jetpack Glance**) for controlling and monitoring **Home Assistant** in a single unified dashboard block.
 
@@ -35,12 +35,12 @@ An Android App & Home Screen Widget (built with **Jetpack Compose** & **Jetpack 
 
 ## Setup & Usage
 
-1. Open the **HADashboard** app on your Android device.
+1. Open the **Ha Polydash** app on your Android device.
 2. Enter your **Home Assistant Server URL** (e.g., `http://192.168.1.100:8123` or Nabu Casa URL).
 3. Paste a **Long-Lived Access Token** (generated from your HA Profile -> Security -> Long-Lived Access Tokens).
 4. Configure Entity IDs for Camera, 3 Sensors, and 4 Buttons.
 5. Tap **Save & Verify Connection**.
-6. Add the **HADashboard** 4x2 widget to your Home Screen!
+6. Add the **Ha Polydash** 4x2 widget to your Home Screen!
 
 ---
 

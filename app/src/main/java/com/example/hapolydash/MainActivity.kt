@@ -1,6 +1,9 @@
-package com.example.myapplication
+package com.example.hapolydash
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,10 +39,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.appwidget.updateAll
-import com.example.myapplication.data.HaPreferences
-import com.example.myapplication.data.HomeAssistantApi
-import com.example.myapplication.ui.theme.MyApplicationTheme
-import com.example.myapplication.widget.HaCompositeWidget
+import com.example.hapolydash.data.ConnectionResult
+import com.example.hapolydash.data.HaPreferences
+import com.example.hapolydash.data.HomeAssistantApi
+import com.example.hapolydash.ui.theme.HaPolydashTheme
+import com.example.hapolydash.widget.HaCompositeWidget
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -47,7 +51,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyApplicationTheme {
+            HaPolydashTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     ConfigurationScreen(modifier = Modifier.padding(innerPadding))
                 }
@@ -70,26 +74,39 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
     var s1Entity by remember { mutableStateOf(prefs.sensor1Entity) }
     var s1Name by remember { mutableStateOf(prefs.sensor1Name) }
     var s1Unit by remember { mutableStateOf(prefs.sensor1Unit) }
+    var s1Icon by remember { mutableStateOf(prefs.sensor1Icon) }
+    var s1Min by remember { mutableStateOf(prefs.sensor1Min.toString()) }
+    var s1Max by remember { mutableStateOf(prefs.sensor1Max.toString()) }
 
     var s2Entity by remember { mutableStateOf(prefs.sensor2Entity) }
     var s2Name by remember { mutableStateOf(prefs.sensor2Name) }
     var s2Unit by remember { mutableStateOf(prefs.sensor2Unit) }
+    var s2Icon by remember { mutableStateOf(prefs.sensor2Icon) }
+    var s2Min by remember { mutableStateOf(prefs.sensor2Min.toString()) }
+    var s2Max by remember { mutableStateOf(prefs.sensor2Max.toString()) }
 
     var s3Entity by remember { mutableStateOf(prefs.sensor3Entity) }
     var s3Name by remember { mutableStateOf(prefs.sensor3Name) }
     var s3Unit by remember { mutableStateOf(prefs.sensor3Unit) }
+    var s3Icon by remember { mutableStateOf(prefs.sensor3Icon) }
+    var s3Min by remember { mutableStateOf(prefs.sensor3Min.toString()) }
+    var s3Max by remember { mutableStateOf(prefs.sensor3Max.toString()) }
 
     var b1Entity by remember { mutableStateOf(prefs.button1Entity) }
     var b1Name by remember { mutableStateOf(prefs.button1Name) }
+    var b1Icon by remember { mutableStateOf(prefs.button1Icon) }
 
     var b2Entity by remember { mutableStateOf(prefs.button2Entity) }
     var b2Name by remember { mutableStateOf(prefs.button2Name) }
+    var b2Icon by remember { mutableStateOf(prefs.button2Icon) }
 
     var b3Entity by remember { mutableStateOf(prefs.button3Entity) }
     var b3Name by remember { mutableStateOf(prefs.button3Name) }
+    var b3Icon by remember { mutableStateOf(prefs.button3Icon) }
 
     var b4Entity by remember { mutableStateOf(prefs.button4Entity) }
     var b4Name by remember { mutableStateOf(prefs.button4Name) }
+    var b4Icon by remember { mutableStateOf(prefs.button4Icon) }
 
     var isTesting by remember { mutableStateOf(false) }
 
@@ -113,13 +130,13 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(
                 value = serverUrl,
                 onValueChange = { serverUrl = it },
-                label = { Text("URL Server (es. http://192.168.16.33:8123)") },
+                label = { Text("URL Server (es. http://192.168.1.100:8123)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "💡 Per WireGuard / LAN: Inserisci l'IP e la porta del server (es. http://192.168.16.33:8123 o l'IP WireGuard).",
+                text = "💡 Per WireGuard / LAN: Inserisci l'IP e la porta del server.",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -133,12 +150,11 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(10.dp))
-            val context = LocalContext.current
             Button(
                 onClick = {
                     try {
-                        val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                            data = android.net.Uri.parse("package:${context.packageName}")
+                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                            data = Uri.parse("package:${context.packageName}")
                         }
                         context.startActivity(intent)
                     } catch (e: Exception) {
@@ -175,9 +191,15 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = s1Entity,
                 onEntityChange = { s1Entity = it },
                 unit = s1Unit,
-                onUnitChange = { s1Unit = it }
+                onUnitChange = { s1Unit = it },
+                icon = s1Icon,
+                onIconChange = { s1Icon = it },
+                minVal = s1Min,
+                onMinChange = { s1Min = it },
+                maxVal = s1Max,
+                onMaxChange = { s1Max = it }
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             SensorInputRowWithUnit(
                 label = "Sensore 2",
                 name = s2Name,
@@ -185,9 +207,15 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = s2Entity,
                 onEntityChange = { s2Entity = it },
                 unit = s2Unit,
-                onUnitChange = { s2Unit = it }
+                onUnitChange = { s2Unit = it },
+                icon = s2Icon,
+                onIconChange = { s2Icon = it },
+                minVal = s2Min,
+                onMinChange = { s2Min = it },
+                maxVal = s2Max,
+                onMaxChange = { s2Max = it }
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             SensorInputRowWithUnit(
                 label = "Sensore 3",
                 name = s3Name,
@@ -195,7 +223,13 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = s3Entity,
                 onEntityChange = { s3Entity = it },
                 unit = s3Unit,
-                onUnitChange = { s3Unit = it }
+                onUnitChange = { s3Unit = it },
+                icon = s3Icon,
+                onIconChange = { s3Icon = it },
+                minVal = s3Min,
+                onMinChange = { s3Min = it },
+                maxVal = s3Max,
+                onMaxChange = { s3Max = it }
             )
         }
 
@@ -208,7 +242,9 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 name = b1Name,
                 onNameChange = { b1Name = it },
                 entity = b1Entity,
-                onEntityChange = { b1Entity = it }
+                onEntityChange = { b1Entity = it },
+                icon = b1Icon,
+                onIconChange = { b1Icon = it }
             )
             Spacer(modifier = Modifier.height(8.dp))
             SensorInputRow(
@@ -216,7 +252,9 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 name = b2Name,
                 onNameChange = { b2Name = it },
                 entity = b2Entity,
-                onEntityChange = { b2Entity = it }
+                onEntityChange = { b2Entity = it },
+                icon = b2Icon,
+                onIconChange = { b2Icon = it }
             )
             Spacer(modifier = Modifier.height(8.dp))
             SensorInputRow(
@@ -224,7 +262,9 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 name = b3Name,
                 onNameChange = { b3Name = it },
                 entity = b3Entity,
-                onEntityChange = { b3Entity = it }
+                onEntityChange = { b3Entity = it },
+                icon = b3Icon,
+                onIconChange = { b3Icon = it }
             )
             Spacer(modifier = Modifier.height(8.dp))
             SensorInputRow(
@@ -232,7 +272,9 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 name = b4Name,
                 onNameChange = { b4Name = it },
                 entity = b4Entity,
-                onEntityChange = { b4Entity = it }
+                onEntityChange = { b4Entity = it },
+                icon = b4Icon,
+                onIconChange = { b4Icon = it }
             )
         }
 
@@ -243,7 +285,8 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
             onClick = {
                 scope.launch {
                     isTesting = true
-                    // Save prefs
+
+                    // Save preferences
                     prefs.serverUrl = serverUrl
                     prefs.token = token
                     prefs.cameraEntity = cameraEntity
@@ -251,34 +294,50 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                     prefs.sensor1Entity = s1Entity
                     prefs.sensor1Name = s1Name
                     prefs.sensor1Unit = s1Unit
+                    prefs.sensor1Icon = s1Icon
+                    prefs.sensor1Min = s1Min.toFloatOrNull() ?: 0f
+                    prefs.sensor1Max = s1Max.toFloatOrNull() ?: 3000f
 
                     prefs.sensor2Entity = s2Entity
                     prefs.sensor2Name = s2Name
                     prefs.sensor2Unit = s2Unit
+                    prefs.sensor2Icon = s2Icon
+                    prefs.sensor2Min = s2Min.toFloatOrNull() ?: 0f
+                    prefs.sensor2Max = s2Max.toFloatOrNull() ?: 3000f
 
                     prefs.sensor3Entity = s3Entity
                     prefs.sensor3Name = s3Name
                     prefs.sensor3Unit = s3Unit
+                    prefs.sensor3Icon = s3Icon
+                    prefs.sensor3Min = s3Min.toFloatOrNull() ?: 48f
+                    prefs.sensor3Max = s3Max.toFloatOrNull() ?: 56f
 
                     prefs.button1Entity = b1Entity
                     prefs.button1Name = b1Name
+                    prefs.button1Icon = b1Icon
+
                     prefs.button2Entity = b2Entity
                     prefs.button2Name = b2Name
+                    prefs.button2Icon = b2Icon
+
                     prefs.button3Entity = b3Entity
                     prefs.button3Name = b3Name
+                    prefs.button3Icon = b3Icon
+
                     prefs.button4Entity = b4Entity
                     prefs.button4Name = b4Name
+                    prefs.button4Icon = b4Icon
 
                     val api = HomeAssistantApi(prefs, context)
                     val result = api.testConnectionDetails()
                     isTesting = false
 
                     when (result) {
-                        is com.example.myapplication.data.ConnectionResult.Success -> {
+                        is ConnectionResult.Success -> {
                             Toast.makeText(context, "Connessione riuscita! Impostazioni salvate.", Toast.LENGTH_LONG).show()
                             HaCompositeWidget().updateAll(context)
                         }
-                        is com.example.myapplication.data.ConnectionResult.Timeout -> {
+                        is ConnectionResult.Timeout -> {
                             if (result.suggestedUrl != null) {
                                 serverUrl = result.suggestedUrl
                                 prefs.serverUrl = result.suggestedUrl
@@ -296,14 +355,14 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                                 ).show()
                             }
                         }
-                        is com.example.myapplication.data.ConnectionResult.Unauthorized -> {
+                        is ConnectionResult.Unauthorized -> {
                             Toast.makeText(
                                 context,
                                 "Errore 401: Token non autorizzato o non valido.",
                                 Toast.LENGTH_LONG
                             ).show()
                         }
-                        is com.example.myapplication.data.ConnectionResult.Error -> {
+                        is ConnectionResult.Error -> {
                             if (result.suggestedUrl != null) {
                                 serverUrl = result.suggestedUrl
                                 prefs.serverUrl = result.suggestedUrl
@@ -361,7 +420,79 @@ fun SensorInputRowWithUnit(
     entity: String,
     onEntityChange: (String) -> Unit,
     unit: String,
-    onUnitChange: (String) -> Unit
+    onUnitChange: (String) -> Unit,
+    icon: String,
+    onIconChange: (String) -> Unit,
+    minVal: String,
+    onMinChange: (String) -> Unit,
+    maxVal: String,
+    onMaxChange: (String) -> Unit
+) {
+    Column {
+        Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = onNameChange,
+                label = { Text("Nome") },
+                modifier = Modifier.weight(0.25f),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            OutlinedTextField(
+                value = entity,
+                onValueChange = onEntityChange,
+                label = { Text("Entity ID") },
+                modifier = Modifier.weight(0.35f),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            OutlinedTextField(
+                value = icon,
+                onValueChange = onIconChange,
+                label = { Text("MDI Icon") },
+                modifier = Modifier.weight(0.25f),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            OutlinedTextField(
+                value = unit,
+                onValueChange = onUnitChange,
+                label = { Text("Unità") },
+                modifier = Modifier.weight(0.15f),
+                singleLine = true
+            )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = minVal,
+                onValueChange = onMinChange,
+                label = { Text("Valore Min (barra)") },
+                modifier = Modifier.weight(0.5f),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            OutlinedTextField(
+                value = maxVal,
+                onValueChange = onMaxChange,
+                label = { Text("Valore Max (barra)") },
+                modifier = Modifier.weight(0.5f),
+                singleLine = true
+            )
+        }
+    }
+}
+
+@Composable
+fun SensorInputRow(
+    label: String,
+    name: String,
+    onNameChange: (String) -> Unit,
+    entity: String,
+    onEntityChange: (String) -> Unit,
+    icon: String,
+    onIconChange: (String) -> Unit
 ) {
     Column {
         Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -378,45 +509,15 @@ fun SensorInputRowWithUnit(
                 value = entity,
                 onValueChange = onEntityChange,
                 label = { Text("Entity ID") },
-                modifier = Modifier.weight(0.5f),
+                modifier = Modifier.weight(0.45f),
                 singleLine = true
             )
             Spacer(modifier = Modifier.width(4.dp))
             OutlinedTextField(
-                value = unit,
-                onValueChange = onUnitChange,
-                label = { Text("Unità") },
-                modifier = Modifier.weight(0.2f),
-                singleLine = true
-            )
-        }
-    }
-}
-
-@Composable
-fun SensorInputRow(
-    label: String,
-    name: String,
-    onNameChange: (String) -> Unit,
-    entity: String,
-    onEntityChange: (String) -> Unit
-) {
-    Column {
-        Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = onNameChange,
-                label = { Text("Nome") },
-                modifier = Modifier.weight(0.4f),
-                singleLine = true
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            OutlinedTextField(
-                value = entity,
-                onValueChange = onEntityChange,
-                label = { Text("Entity ID") },
-                modifier = Modifier.weight(0.6f),
+                value = icon,
+                onValueChange = onIconChange,
+                label = { Text("MDI Icon") },
+                modifier = Modifier.weight(0.25f),
                 singleLine = true
             )
         }

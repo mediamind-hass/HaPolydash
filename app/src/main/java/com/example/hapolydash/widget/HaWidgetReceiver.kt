@@ -1,4 +1,4 @@
-package com.example.myapplication.widget
+package com.example.hapolydash.widget
 
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver

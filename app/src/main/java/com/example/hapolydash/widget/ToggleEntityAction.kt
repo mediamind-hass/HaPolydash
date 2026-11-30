@@ -1,12 +1,12 @@
-package com.example.myapplication.widget
+package com.example.hapolydash.widget
 
 import android.content.Context
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
-import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.action.ActionParameters.Key
-import com.example.myapplication.data.HaPreferences
-import com.example.myapplication.data.HomeAssistantApi
+import androidx.glance.appwidget.action.ActionCallback
+import com.example.hapolydash.data.HaPreferences
+import com.example.hapolydash.data.HomeAssistantApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -20,21 +20,30 @@ class ToggleEntityAction : ActionCallback {
     ) {
         val entityId = parameters[KEY_ENTITY_ID] ?: return
         val prefs = HaPreferences(context)
-        val api = HomeAssistantApi(prefs, context)
 
-        // 1. Call Home Assistant service toggle/turn_on immediately
-        api.callEntityService(entityId, "toggle")
+        // Optimistic toggle with case-insensitive matching
+        when {
+            entityId.equals(prefs.button1Entity, ignoreCase = true) -> prefs.cachedBtn1On = !prefs.cachedBtn1On
+            entityId.equals(prefs.button2Entity, ignoreCase = true) -> prefs.cachedBtn2On = !prefs.cachedBtn2On
+            entityId.equals(prefs.button3Entity, ignoreCase = true) -> prefs.cachedBtn3On = !prefs.cachedBtn3On
+            entityId.equals(prefs.button4Entity, ignoreCase = true) -> prefs.cachedBtn4On = !prefs.cachedBtn4On
+        }
+        prefs.setToggleTimestamp(entityId)
 
-        // 2. Update widget UI immediately
+        // Update widget immediately with optimistic state
         try {
             HaCompositeWidget().update(context, glanceId)
         } catch (e: Exception) {
             e.printStackTrace()
         }
 
-        // 3. Delayed background re-update in separate job so Glance SessionWorker isn't cancelled
+        // Call Home Assistant API in background
+        val api = HomeAssistantApi(prefs, context)
+        api.callEntityService(entityId, "toggle")
+
+        // Refresh again after delay to sync with HA actual state
         CoroutineScope(Dispatchers.IO).launch {
-            delay(1000)
+            delay(2000)
             try {
                 HaCompositeWidget().update(context, glanceId)
             } catch (_: Exception) {}

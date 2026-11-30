@@ -1,4 +1,4 @@
-package com.example.myapplication.data
+package com.example.hapolydash.data
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -6,19 +6,24 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.SocketTimeoutException
+import java.net.URI
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
-import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
+
+private const val TAG = "HA_API"
+private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 15; HaPolydash) AppleWebKit/537.36"
 
 data class EntityStateResult(
     val entityId: String,
@@ -36,36 +41,36 @@ sealed class ConnectionResult {
 
 class HomeAssistantApi(
     private val prefs: HaPreferences,
-    private val context: Context? = null
+    context: Context? = null
 ) {
     init {
-        if (context != null) {
-            NetworkUtils.bindProcessToLocalNetwork(context)
-        }
+        context?.let { NetworkUtils.bindProcessToLocalNetwork(it) }
     }
 
-    private val client: OkHttpClient by lazy {
-        try {
+    private val client: OkHttpClient by lazy { createOkHttpClient() }
+
+    private fun createOkHttpClient(): OkHttpClient {
+        return try {
             val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
                 override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
                 override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
                 override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
             })
-            val sslContext = SSLContext.getInstance("TLS")
-            sslContext.init(null, trustAllCerts, SecureRandom())
-            val sslSocketFactory: SSLSocketFactory = sslContext.socketFactory
+            val sslContext = SSLContext.getInstance("TLS").apply {
+                init(null, trustAllCerts, SecureRandom())
+            }
 
             OkHttpClient.Builder()
-                .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
+                .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
                 .hostnameVerifier { _, _ -> true }
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
                 .writeTimeout(10, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
-                .connectionPool(okhttp3.ConnectionPool(0, 1, TimeUnit.NANOSECONDS)) // Disable connection pooling to prevent One UI 9 stale socket reuse issues
+                .connectionPool(ConnectionPool(0, 1, TimeUnit.NANOSECONDS))
                 .build()
         } catch (e: Exception) {
-            Log.e("HA_API", "Error building OkHttpClient: ${e.localizedMessage}")
+            Log.e(TAG, "Error building OkHttpClient: ${e.localizedMessage}")
             OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
@@ -74,21 +79,24 @@ class HomeAssistantApi(
     }
 
     private fun buildUrl(path: String): String {
-        var serverUrl = prefs.serverUrl.trim().trimEnd('/')
+        val serverUrl = prefs.serverUrl.trim().trimEnd('/')
         if (serverUrl.isBlank()) return ""
-        if (!serverUrl.startsWith("http://") && !serverUrl.startsWith("https://")) {
-            serverUrl = "http://$serverUrl"
+        val formattedPath = when {
+            path.startsWith("http") -> return path
+            path.startsWith("/") -> path
+            else -> "/$path"
         }
-        val formattedPath = if (path.startsWith("http")) path else if (path.startsWith("/")) path else "/$path"
-        return if (path.startsWith("http")) path else "$serverUrl$formattedPath"
+        return "$serverUrl$formattedPath"
     }
 
-    private fun executeCallOkHttp(path: String, isPost: Boolean = false, jsonBodyStr: String? = null): Pair<Int, String?> {
+    private fun executeCallOkHttp(
+        path: String,
+        isPost: Boolean = false,
+        jsonBodyStr: String? = null
+    ): Pair<Int, String?> {
         val fullUrl = buildUrl(path)
         val token = prefs.token.trim()
         if (fullUrl.isBlank() || token.isBlank()) return Pair(-1, null)
-
-        Log.d("HA_API", "OkHttp executing: $fullUrl (isPost=$isPost)")
 
         val maxRetries = 2
         for (attempt in 1..maxRetries) {
@@ -97,11 +105,11 @@ class HomeAssistantApi(
                     .url(fullUrl)
                     .header("Authorization", "Bearer $token")
                     .header("Accept", "application/json, text/plain, */*")
-                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 15; SM-F761B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
+                    .header("User-Agent", USER_AGENT)
 
                 if (isPost) {
-                    val bodyData = (jsonBodyStr ?: "{}").toRequestBody("application/json; charset=utf-8".toMediaType())
-                    requestBuilder.post(bodyData)
+                    val mediaType = "application/json; charset=utf-8".toMediaType()
+                    requestBuilder.post((jsonBodyStr ?: "{}").toRequestBody(mediaType))
                 } else {
                     requestBuilder.get()
                 }
@@ -109,18 +117,14 @@ class HomeAssistantApi(
                 client.newCall(requestBuilder.build()).execute().use { response ->
                     val code = response.code
                     val bodyStr = response.body?.string()
-                    Log.d("HA_API", "OkHttp response code: $code for $fullUrl")
                     return Pair(code, bodyStr)
                 }
-            } catch (e: java.net.SocketTimeoutException) {
-                Log.w("HA_API", "OkHttp SocketTimeoutException attempt $attempt/$maxRetries for $fullUrl: ${e.localizedMessage}")
-                if (attempt >= maxRetries) {
-                    Log.e("HA_API", "OkHttp timeout exception for $fullUrl after $maxRetries attempts", e)
-                    return Pair(-1, null)
-                }
-                try { Thread.sleep(500) } catch (_: Exception) {}
+            } catch (_: SocketTimeoutException) {
+                Log.w(TAG, "SocketTimeoutException attempt $attempt/$maxRetries for $fullUrl")
+                if (attempt >= maxRetries) return Pair(-1, null)
+                try { Thread.sleep(300) } catch (_: Exception) {}
             } catch (e: Exception) {
-                Log.e("HA_API", "OkHttp exception for $fullUrl: ${e.localizedMessage}", e)
+                Log.e(TAG, "Exception for $fullUrl: ${e.localizedMessage}")
                 return Pair(-1, null)
             }
         }
@@ -130,20 +134,20 @@ class HomeAssistantApi(
     suspend fun fetchAllStatesMap(): Map<String, EntityStateResult> = withContext(Dispatchers.IO) {
         try {
             val (code, bodyStr) = executeCallOkHttp("/api/states")
-            if (code !in 200..299 || bodyStr == null) {
-                Log.e("HA_API", "fetchAllStatesMap failed with HTTP code: $code")
-                return@withContext emptyMap()
-            }
+            if (code !in 200..299 || bodyStr == null) return@withContext emptyMap()
+
             val resultMap = mutableMapOf<String, EntityStateResult>()
             val jsonArray = JSONArray(bodyStr)
             for (i in 0 until jsonArray.length()) {
                 val json = jsonArray.optJSONObject(i) ?: continue
                 val entityId = json.optString("entity_id", "")
                 if (entityId.isBlank()) continue
+
                 val state = json.optString("state", "N/A")
                 val attributes = json.optJSONObject("attributes")
-                val unit = if (attributes?.has("unit_of_measurement") == true) attributes.optString("unit_of_measurement") else null
-                val friendlyName = if (attributes?.has("friendly_name") == true) attributes.optString("friendly_name") else null
+                val unit = attributes?.optString("unit_of_measurement")?.takeIf { it.isNotBlank() }
+                val friendlyName = attributes?.optString("friendly_name")?.takeIf { it.isNotBlank() }
+
                 resultMap[entityId] = EntityStateResult(
                     entityId = entityId,
                     state = state,
@@ -151,38 +155,10 @@ class HomeAssistantApi(
                     friendlyName = friendlyName
                 )
             }
-            Log.d("HA_API", "fetchAllStatesMap SUCCESS! Loaded ${resultMap.size} entities.")
             resultMap
         } catch (e: Exception) {
-            Log.e("HA_API", "Exception in fetchAllStatesMap: ${e.localizedMessage}", e)
+            Log.e(TAG, "Exception in fetchAllStatesMap: ${e.localizedMessage}")
             emptyMap()
-        }
-    }
-
-    suspend fun fetchEntityState(rawEntityId: String): EntityStateResult? = withContext(Dispatchers.IO) {
-        val trimmed = rawEntityId.trim()
-        if (trimmed.isBlank()) return@withContext null
-        val entityId = if (!trimmed.contains(".")) "sensor.$trimmed" else trimmed
-        try {
-            val (code, bodyStr) = executeCallOkHttp("/api/states/$entityId")
-            if (code !in 200..299 || bodyStr == null) {
-                Log.e("HA_API", "fetchEntityState($entityId) failed with HTTP code: $code")
-                return@withContext null
-            }
-            val json = JSONObject(bodyStr)
-            val state = json.optString("state", "N/A")
-            val attributes = json.optJSONObject("attributes")
-            val unit = if (attributes?.has("unit_of_measurement") == true) attributes.optString("unit_of_measurement") else null
-            val friendlyName = if (attributes?.has("friendly_name") == true) attributes.optString("friendly_name") else null
-            EntityStateResult(
-                entityId = entityId,
-                state = state,
-                unitOfMeasurement = unit,
-                friendlyName = friendlyName
-            )
-        } catch (e: Exception) {
-            Log.e("HA_API", "Exception in fetchEntityState($entityId): ${e.localizedMessage}", e)
-            null
         }
     }
 
@@ -190,16 +166,14 @@ class HomeAssistantApi(
         val trimmed = rawEntityId.trim()
         if (trimmed.isBlank()) return@withContext false
         val entityId = if (!trimmed.contains(".")) "switch.$trimmed" else trimmed
+
         try {
             val parts = entityId.split(".", limit = 2)
             if (parts.size < 2) return@withContext false
             val domain = parts[0]
             val entityName = parts[1]
 
-            val jsonBody = JSONObject().apply {
-                put("entity_id", entityId)
-            }
-            val jsonStr = jsonBody.toString()
+            val jsonStr = JSONObject().put("entity_id", entityId).toString()
 
             val actualService = if (actionService == "toggle") {
                 when (domain) {
@@ -209,27 +183,21 @@ class HomeAssistantApi(
                     "button", "input_button" -> "press"
                     else -> "toggle"
                 }
-            } else {
-                actionService
-            }
+            } else actionService
 
-            // Attempt 1: /api/services/domain/actualService
-            val (code, _) = executeCallOkHttp("/api/services/$domain/$actualService", isPost = true, jsonBodyStr = jsonStr)
-            if (code in 200..299) return@withContext true
+            val serviceEndpoints = listOf(
+                "/api/services/$domain/$actualService",
+                "/api/services/homeassistant/turn_on"
+            ) + if (domain == "script") listOf("/api/services/script/$entityName") else emptyList()
 
-            // Attempt 2: /api/services/homeassistant/turn_on
-            val (code2, _) = executeCallOkHttp("/api/services/homeassistant/turn_on", isPost = true, jsonBodyStr = jsonStr)
-            if (code2 in 200..299) return@withContext true
-
-            // Attempt 3 for scripts
-            if (domain == "script") {
-                val (fallbackCode, _) = executeCallOkHttp("/api/services/script/$entityName", isPost = true, jsonBodyStr = jsonStr)
-                if (fallbackCode in 200..299) return@withContext true
+            for (endpoint in serviceEndpoints) {
+                val (code, _) = executeCallOkHttp(endpoint, isPost = true, jsonBodyStr = jsonStr)
+                if (code in 200..299) return@withContext true
             }
 
             false
         } catch (e: Exception) {
-            Log.e("HA_API", "Exception in callEntityService($entityId): ${e.localizedMessage}", e)
+            Log.e(TAG, "Exception in callEntityService($entityId): ${e.localizedMessage}")
             false
         }
     }
@@ -240,21 +208,20 @@ class HomeAssistantApi(
         }
         if (cameraEntityId.isBlank()) return@withContext null
 
-        val directBitmap = downloadImageFromPath("/api/camera_proxy/$cameraEntityId")
-        if (directBitmap != null) return@withContext directBitmap
+        downloadImageFromPath("/api/camera_proxy/$cameraEntityId")?.let { return@withContext it }
 
         try {
             val (code, bodyStr) = executeCallOkHttp("/api/states/$cameraEntityId")
             if (code in 200..299 && bodyStr != null) {
-                val json = JSONObject(bodyStr)
-                val attributes = json.optJSONObject("attributes")
-                val entityPicture = if (attributes?.has("entity_picture") == true) attributes.optString("entity_picture") else null
+                val entityPicture = JSONObject(bodyStr)
+                    .optJSONObject("attributes")
+                    ?.optString("entity_picture")
                 if (!entityPicture.isNullOrBlank()) {
                     return@withContext downloadImageFromPath(entityPicture)
                 }
             }
         } catch (e: Exception) {
-            Log.e("HA_API", "Exception in fetchCameraSnapshot($cameraEntityId): ${e.localizedMessage}", e)
+            Log.e(TAG, "Exception in fetchCameraSnapshot($cameraEntityId): ${e.localizedMessage}")
         }
         null
     }
@@ -270,7 +237,7 @@ class HomeAssistantApi(
                 val request = Request.Builder()
                     .url(fullUrl)
                     .header("Authorization", "Bearer $token")
-                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 15; SM-F761B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
+                    .header("User-Agent", USER_AGENT)
                     .get()
                     .build()
 
@@ -278,6 +245,7 @@ class HomeAssistantApi(
                     if (!response.isSuccessful) return null
                     val bytes = response.body?.bytes() ?: return null
                     if (bytes.isEmpty()) return null
+
                     val rawBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
 
                     val maxWidth = 400
@@ -292,9 +260,8 @@ class HomeAssistantApi(
                     }
                 }
             } catch (e: Exception) {
-                Log.e("HA_API", "downloadImageFromPath exception for $fullUrl: ${e.localizedMessage}", e)
                 if (attempt >= maxRetries) return null
-                try { Thread.sleep(500) } catch (_: Exception) {}
+                try { Thread.sleep(300) } catch (_: Exception) {}
             }
         }
         return null
@@ -320,37 +287,30 @@ class HomeAssistantApi(
     suspend fun testConnectionDetails(): ConnectionResult = withContext(Dispatchers.IO) {
         val mainResult = try {
             val (code, _) = executeCallOkHttp("/api/")
-            if (code in 200..299) {
-                ConnectionResult.Success
-            } else if (code == 401) {
-                ConnectionResult.Unauthorized(code)
-            } else {
-                ConnectionResult.Error("HTTP $code")
+            when (code) {
+                in 200..299 -> ConnectionResult.Success
+                401 -> ConnectionResult.Unauthorized(code)
+                else -> ConnectionResult.Error("HTTP $code")
             }
         } catch (_: Exception) {
             ConnectionResult.Timeout(prefs.serverUrl)
         }
 
         if (mainResult is ConnectionResult.Timeout || mainResult is ConnectionResult.Error) {
-            val host = try { java.net.URI(prefs.serverUrl).host } catch (_: Exception) { null }
+            val host = try { URI(prefs.serverUrl).host } catch (_: Exception) { null }
             if (!host.isNullOrBlank()) {
                 val candidatePorts = listOf(8123, 18888, 80, 443, 8443, 30103)
-                val currentPort = try { java.net.URI(prefs.serverUrl).port.let { if (it != -1) it else 80 } } catch (_: Exception) { 80 }
+                val currentPort = try { URI(prefs.serverUrl).port.let { if (it != -1) it else 80 } } catch (_: Exception) { 80 }
                 for (port in candidatePorts) {
                     if (port == currentPort) continue
                     val scheme = if (port == 443 || port == 8443) "https" else "http"
                     val testUrl = "$scheme://$host:$port/api/"
                     if (probeUrl(testUrl)) {
-                        val suggested = "$scheme://$host:$port"
-                        return@withContext ConnectionResult.Timeout(prefs.serverUrl, suggestedUrl = suggested)
+                        return@withContext ConnectionResult.Timeout(prefs.serverUrl, suggestedUrl = "$scheme://$host:$port")
                     }
                 }
             }
         }
-        return@withContext mainResult
-    }
-
-    suspend fun testConnection(): Boolean {
-        return testConnectionDetails() == ConnectionResult.Success
+        mainResult
     }
 }

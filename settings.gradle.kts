@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "hadashboard"
+rootProject.name = "Ha Polydash"
 include(":app")
  
