@@ -11,7 +11,7 @@ An Android App & Home Screen Widget (built with **Jetpack Compose** & **Jetpack 
 
 ## 📸 Preview
 
-![Ha Polydash Widget Preview](assets/widget_preview.png)
+![Ha Polydash Widget Preview](assets/preview.jpg)
 
 ---
 
