@@ -199,13 +199,13 @@ class HaCompositeWidget : GlanceAppWidget() {
         val size = LocalSize.current
         val cameraWidth = (size.width * 0.65f) - 6.dp
 
-        val bgColor = Color(0xFF1E1E2C)
-        val cardColor = Color(0xFF2A2B3D)
+        val bgColor = Color(0xFF16181E)
+        val cardColor = Color(0xFF222530)
         val accentColor = Color(0xFF00ADB5)
-        val textColor = Color(0xFFEEEEEE)
-        val mutedTextColor = Color(0xFFAAAAAA)
+        val textColor = Color(0xFFF1F5F9)
+        val mutedTextColor = Color(0xFF94A3B8)
         val activeBtnBg = Color(0xFF00ADB5)
-        val inactiveBtnBg = Color(0xFF22252A)
+        val inactiveBtnBg = Color(0xFF1A1C23)
 
         Column(
             modifier = GlanceModifier
@@ -405,96 +405,106 @@ class HaCompositeWidget : GlanceAppWidget() {
         val fraction = ((numericVal - minVal) / (maxVal - minVal)).coerceIn(0f, 1f)
         val iconSymbol = mdiToEmoji(icon, "", name, true)
 
+        // Triple-layer 3D metallic bevel structure
         Box(
             modifier = modifier
-                .background(ColorProvider(day = Color(0x44FFFFFF), night = Color(0x44FFFFFF)))
-                .cornerRadius(9.dp)
+                .background(ColorProvider(day = Color(0x77FFFFFF), night = Color(0x77FFFFFF))) // Outer bright highlight
+                .cornerRadius(10.dp)
                 .padding(1.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = GlanceModifier
                     .fillMaxSize()
-                    .background(ColorProvider(day = cardColor, night = cardColor))
-                    .cornerRadius(8.dp)
-                    .padding(vertical = 3.dp, horizontal = 5.dp),
+                    .background(ColorProvider(day = Color(0xFF111318), night = Color(0xFF111318))) // Inner shadow bevel
+                    .cornerRadius(9.dp)
+                    .padding(1.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Row(
-                    modifier = GlanceModifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = GlanceModifier
+                        .fillMaxSize()
+                        .background(ColorProvider(day = cardColor, night = cardColor)) // Metallic card surface
+                        .cornerRadius(8.dp)
+                        .padding(vertical = 3.dp, horizontal = 5.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    // Left: Large Icon
-                    Box(
-                        modifier = GlanceModifier.width(24.dp).fillMaxHeight(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = iconSymbol,
-                            style = TextStyle(fontSize = 16.sp)
-                        )
-                    }
-
-                    Spacer(modifier = GlanceModifier.width(4.dp))
-
-                    // Right: Two lines (Line 1: Name & Value, Line 2: Horizontal Bar)
-                    Column(
-                        modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
+                    Row(
+                        modifier = GlanceModifier.fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Line 1: Name and Value side by side
-                        Row(
-                            modifier = GlanceModifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
+                        // Left: Large Icon
+                        Box(
+                            modifier = GlanceModifier.width(24.dp).fillMaxHeight(),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = name,
-                                style = TextStyle(
-                                    color = ColorProvider(day = mutedTextColor, night = mutedTextColor),
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            )
-                            Spacer(modifier = GlanceModifier.defaultWeight())
-                            Text(
-                                text = value,
-                                style = TextStyle(
-                                    color = ColorProvider(day = accentColor, night = accentColor),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                text = iconSymbol,
+                                style = TextStyle(fontSize = 16.sp)
                             )
                         }
 
-                        Spacer(modifier = GlanceModifier.height(3.dp))
+                        Spacer(modifier = GlanceModifier.width(4.dp))
 
-                        // Line 2: Horizontal Segmented Progress Bar (10 segments with gradient shading)
-                        Row(
-                            modifier = GlanceModifier.fillMaxWidth().height(4.dp),
+                        // Right: Two lines (Line 1: Name & Value, Line 2: Horizontal Bar)
+                        Column(
+                            modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val totalSegments = 10
-                            val activeSegments = Math.round(fraction * totalSegments).coerceIn(0, totalSegments)
-                            for (i in 1..totalSegments) {
-                                val isLit = i <= activeSegments
-                                val segColor = if (isLit) {
-                                    val factor = 0.35f + (0.65f * (i.toFloat() / activeSegments.coerceAtLeast(1)))
-                                    Color(
-                                        red = (barColor.red * factor).coerceIn(0f, 1f),
-                                        green = (barColor.green * factor).coerceIn(0f, 1f),
-                                        blue = (barColor.blue * factor).coerceIn(0f, 1f),
-                                        alpha = barColor.alpha
+                            // Line 1: Name and Value side by side
+                            Row(
+                                modifier = GlanceModifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = name,
+                                    style = TextStyle(
+                                        color = ColorProvider(day = mutedTextColor, night = mutedTextColor),
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Medium
                                     )
-                                } else {
-                                    Color(0x22FFFFFF)
+                                )
+                                Spacer(modifier = GlanceModifier.defaultWeight())
+                                Text(
+                                    text = value,
+                                    style = TextStyle(
+                                        color = ColorProvider(day = accentColor, night = accentColor),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                )
+                            }
+
+                            Spacer(modifier = GlanceModifier.height(3.dp))
+
+                            // Line 2: Horizontal Segmented Progress Bar (10 segments with gradient shading)
+                            Row(
+                                modifier = GlanceModifier.fillMaxWidth().height(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val totalSegments = 10
+                                val activeSegments = Math.round(fraction * totalSegments).coerceIn(0, totalSegments)
+                                for (i in 1..totalSegments) {
+                                    val isLit = i <= activeSegments
+                                    val segColor = if (isLit) {
+                                        val factor = 0.35f + (0.65f * (i.toFloat() / activeSegments.coerceAtLeast(1)))
+                                        Color(
+                                            red = (barColor.red * factor).coerceIn(0f, 1f),
+                                            green = (barColor.green * factor).coerceIn(0f, 1f),
+                                            blue = (barColor.blue * factor).coerceIn(0f, 1f),
+                                            alpha = barColor.alpha
+                                        )
+                                    } else {
+                                        Color(0x22FFFFFF)
+                                    }
+                                    Box(
+                                        modifier = GlanceModifier
+                                            .defaultWeight()
+                                            .fillMaxHeight()
+                                            .background(ColorProvider(day = segColor, night = segColor))
+                                            .cornerRadius(0.5.dp)
+                                    ) {}
                                 }
-                                Box(
-                                    modifier = GlanceModifier
-                                        .defaultWeight()
-                                        .fillMaxHeight()
-                                        .background(ColorProvider(day = segColor, night = segColor))
-                                        .cornerRadius(0.5.dp)
-                                ) {}
                             }
                         }
                     }
@@ -515,16 +525,17 @@ class HaCompositeWidget : GlanceAppWidget() {
         modifier: GlanceModifier
     ) {
         val bg = if (isOn) activeBg else inactiveBg
-        // 3D emboss border highlight
-        val borderColor = if (isOn) Color(0x77FFFFFF) else Color(0x33FFFFFF)
-        val iconTint = if (isOn) Color.White else Color(0xFF7A8288)
-        val textCol = if (isOn) textColor else Color(0xFF7A8288)
+        val highlightColor = if (isOn) Color(0x99FFFFFF) else Color(0x66FFFFFF)
+        val shadowColor = if (isOn) Color(0x33000000) else Color(0xFF111318)
+        val iconTint = if (isOn) Color.White else Color(0xFF94A3B8)
+        val textCol = if (isOn) textColor else Color(0xFF94A3B8)
         val iconSymbol = mdiToEmoji(icon, entityId, name, isOn)
 
+        // Triple-layer 3D raised metallic bevel structure
         Box(
             modifier = modifier
-                .background(ColorProvider(day = borderColor, night = borderColor))
-                .cornerRadius(14.dp)
+                .background(ColorProvider(day = highlightColor, night = highlightColor))
+                .cornerRadius(15.dp)
                 .clickable(
                     actionRunCallback<ToggleEntityAction>(
                         actionParametersOf(ToggleEntityAction.KEY_ENTITY_ID to entityId)
@@ -536,31 +547,40 @@ class HaCompositeWidget : GlanceAppWidget() {
             Box(
                 modifier = GlanceModifier
                     .fillMaxSize()
-                    .background(ColorProvider(day = bg, night = bg))
-                    .cornerRadius(13.dp)
-                    .padding(6.dp),
+                    .background(ColorProvider(day = shadowColor, night = shadowColor))
+                    .cornerRadius(14.dp)
+                    .padding(1.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = GlanceModifier
+                        .fillMaxSize()
+                        .background(ColorProvider(day = bg, night = bg))
+                        .cornerRadius(13.dp)
+                        .padding(6.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = iconSymbol,
-                        style = TextStyle(
-                            color = ColorProvider(day = iconTint, night = iconTint),
-                            fontSize = 22.sp
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = iconSymbol,
+                            style = TextStyle(
+                                color = ColorProvider(day = iconTint, night = iconTint),
+                                fontSize = 22.sp
+                            )
                         )
-                    )
-                    Spacer(modifier = GlanceModifier.height(2.dp))
-                    Text(
-                        text = name.ifBlank { entityId },
-                        style = TextStyle(
-                            color = ColorProvider(day = textCol, night = textCol),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
+                        Spacer(modifier = GlanceModifier.height(2.dp))
+                        Text(
+                            text = name.ifBlank { entityId },
+                            style = TextStyle(
+                                color = ColorProvider(day = textCol, night = textCol),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
