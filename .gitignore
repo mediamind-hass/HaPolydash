@@ -4,6 +4,7 @@
 /local.testconfig.properties
 /.idea/
 .kotlin/
+.artifacts/
 .DS_Store
 /build
 /captures
