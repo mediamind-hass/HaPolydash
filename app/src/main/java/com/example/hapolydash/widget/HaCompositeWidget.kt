@@ -39,9 +39,13 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.appwidget.updateAll
 import com.example.hapolydash.data.EntityStateResult
 import com.example.hapolydash.data.HaPreferences
 import com.example.hapolydash.data.HomeAssistantApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.File
 
 private val ON_STATES = setOf("on", "open", "unlocked", "playing", "true", "home")
@@ -52,95 +56,18 @@ class HaCompositeWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val prefs = HaPreferences(context)
-        val api = HomeAssistantApi(prefs, context)
 
-        var cameraBitmap: Bitmap? = null
-        var s1Val = prefs.cachedSensor1Val
-        var s2Val = prefs.cachedSensor2Val
-        var s3Val = prefs.cachedSensor3Val
+        val cameraBitmap = loadCameraCache(context)
+        val s1Val = prefs.cachedSensor1Val
+        val s2Val = prefs.cachedSensor2Val
+        val s3Val = prefs.cachedSensor3Val
 
-        var b1On = prefs.cachedBtn1On
-        var b2On = prefs.cachedBtn2On
-        var b3On = prefs.cachedBtn3On
-        var b4On = prefs.cachedBtn4On
+        val b1On = prefs.cachedBtn1On
+        val b2On = prefs.cachedBtn2On
+        val b3On = prefs.cachedBtn3On
+        val b4On = prefs.cachedBtn4On
 
-        if (prefs.isConfigured) {
-            try {
-                val allStatesMap = api.fetchAllStatesMap()
-
-                if (allStatesMap.isNotEmpty()) {
-                    fun getState(rawEntityId: String): EntityStateResult? {
-                        if (rawEntityId.isBlank()) return null
-                        val trimmed = rawEntityId.trim()
-                        allStatesMap[trimmed]?.let { return it }
-                        allStatesMap.entries.firstOrNull { it.key.equals(trimmed, ignoreCase = true) }?.value?.let { return it }
-                        if (!trimmed.contains(".")) {
-                            allStatesMap.entries.firstOrNull { it.key.endsWith(".$trimmed", ignoreCase = true) }?.value?.let { return it }
-                        } else {
-                            val localPart = trimmed.substringAfter(".")
-                            allStatesMap.entries.firstOrNull { it.key.endsWith(".$localPart", ignoreCase = true) }?.value?.let { return it }
-                        }
-                        return null
-                    }
-
-                    getState(prefs.sensor1Entity)?.let {
-                        s1Val = formatSensorVal(it.state, prefs.sensor1Unit)
-                        prefs.cachedSensor1Val = s1Val
-                    }
-                    getState(prefs.sensor2Entity)?.let {
-                        s2Val = formatSensorVal(it.state, prefs.sensor2Unit)
-                        prefs.cachedSensor2Val = s2Val
-                    }
-                    getState(prefs.sensor3Entity)?.let {
-                        s3Val = formatSensorVal(it.state, prefs.sensor3Unit)
-                        prefs.cachedSensor3Val = s3Val
-                    }
-
-                    getState(prefs.button1Entity)?.let {
-                        if (!prefs.wasRecentlyToggled(prefs.button1Entity)) {
-                            b1On = isEntityOn(it.state)
-                            prefs.cachedBtn1On = b1On
-                        } else {
-                            b1On = prefs.cachedBtn1On
-                        }
-                    }
-                    getState(prefs.button2Entity)?.let {
-                        if (!prefs.wasRecentlyToggled(prefs.button2Entity)) {
-                            b2On = isEntityOn(it.state)
-                            prefs.cachedBtn2On = b2On
-                        } else {
-                            b2On = prefs.cachedBtn2On
-                        }
-                    }
-                    getState(prefs.button3Entity)?.let {
-                        if (!prefs.wasRecentlyToggled(prefs.button3Entity)) {
-                            b3On = isEntityOn(it.state)
-                            prefs.cachedBtn3On = b3On
-                        } else {
-                            b3On = prefs.cachedBtn3On
-                        }
-                    }
-                    getState(prefs.button4Entity)?.let {
-                        if (!prefs.wasRecentlyToggled(prefs.button4Entity)) {
-                            b4On = isEntityOn(it.state)
-                            prefs.cachedBtn4On = b4On
-                        } else {
-                            b4On = prefs.cachedBtn4On
-                        }
-                    }
-                }
-
-                cameraBitmap = try { api.fetchCameraSnapshot(prefs.cameraEntity) } catch (_: Exception) { null }
-                cameraBitmap?.let { saveCameraCache(context, it) }
-            } catch (_: Exception) {
-                // Restricted background network -> fallback to cached values
-            }
-
-            if (cameraBitmap == null) {
-                cameraBitmap = loadCameraCache(context)
-            }
-        }
-
+        // Render instantly from local cache (0ms latency for arming & status bars)
         provideContent {
             WidgetContent(
                 isConfigured = prefs.isConfigured,
@@ -153,6 +80,45 @@ class HaCompositeWidget : GlanceAppWidget() {
                 b3Entity = prefs.button3Entity, b3Name = prefs.button3Name, b3Icon = prefs.button3Icon, b3On = b3On,
                 b4Entity = prefs.button4Entity, b4Name = prefs.button4Name, b4Icon = prefs.button4Icon, b4On = b4On
             )
+        }
+
+        // Background sync with Home Assistant (non-blocking)
+        if (prefs.isConfigured) {
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val api = HomeAssistantApi(prefs, context)
+                    val allStatesMap = api.fetchAllStatesMap()
+                    if (allStatesMap.isNotEmpty()) {
+                        fun getState(rawEntityId: String): EntityStateResult? {
+                            if (rawEntityId.isBlank()) return null
+                            val trimmed = rawEntityId.trim()
+                            allStatesMap[trimmed]?.let { return it }
+                            allStatesMap.entries.firstOrNull { it.key.equals(trimmed, ignoreCase = true) }?.value?.let { return it }
+                            if (!trimmed.contains(".")) {
+                                allStatesMap.entries.firstOrNull { it.key.endsWith(".$trimmed", ignoreCase = true) }?.value?.let { return it }
+                            } else {
+                                val localPart = trimmed.substringAfter(".")
+                                allStatesMap.entries.firstOrNull { it.key.endsWith(".$localPart", ignoreCase = true) }?.value?.let { return it }
+                            }
+                            return null
+                        }
+
+                        getState(prefs.sensor1Entity)?.let { prefs.cachedSensor1Val = formatSensorVal(it.state, prefs.sensor1Unit) }
+                        getState(prefs.sensor2Entity)?.let { prefs.cachedSensor2Val = formatSensorVal(it.state, prefs.sensor2Unit) }
+                        getState(prefs.sensor3Entity)?.let { prefs.cachedSensor3Val = formatSensorVal(it.state, prefs.sensor3Unit) }
+
+                        getState(prefs.button1Entity)?.let { if (!prefs.wasRecentlyToggled(prefs.button1Entity)) prefs.cachedBtn1On = isEntityOn(it.state) }
+                        getState(prefs.button2Entity)?.let { if (!prefs.wasRecentlyToggled(prefs.button2Entity)) prefs.cachedBtn2On = isEntityOn(it.state) }
+                        getState(prefs.button3Entity)?.let { if (!prefs.wasRecentlyToggled(prefs.button3Entity)) prefs.cachedBtn3On = isEntityOn(it.state) }
+                        getState(prefs.button4Entity)?.let { if (!prefs.wasRecentlyToggled(prefs.button4Entity)) prefs.cachedBtn4On = isEntityOn(it.state) }
+
+                        val snapshot = try { api.fetchCameraSnapshot(prefs.cameraEntity) } catch (_: Exception) { null }
+                        snapshot?.let { saveCameraCache(context, it) }
+
+                        HaCompositeWidget().updateAll(context)
+                    }
+                } catch (_: Exception) {}
+            }
         }
     }
 
