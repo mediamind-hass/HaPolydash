@@ -3,6 +3,7 @@ package com.example.hapolydash.widget
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.util.Log
 import android.widget.Toast
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
@@ -24,8 +25,16 @@ class ToggleEntityAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val entityId = parameters[KEY_ENTITY_ID] ?: return
-        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        Log.d("HaPolydash", "ToggleEntityAction clicked for entity: $entityId")
+
+        val appWidgetId = try {
+            GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        } catch (e: Exception) {
+            Log.e("HaPolydash", "Error getting appWidgetId in action", e)
+            -1
+        }
         val prefs = HaPreferences(context, appWidgetId)
+        Log.d("HaPolydash", "ToggleEntityAction appWidgetId: $appWidgetId, layoutMode: ${prefs.layoutMode}")
 
         val isHold = when {
             entityId.equals(prefs.button1Entity, ignoreCase = true) -> prefs.button1Hold
@@ -38,20 +47,25 @@ class ToggleEntityAction : ActionCallback {
             entityId.equals(prefs.button8Entity, ignoreCase = true) -> prefs.button8Hold
             else -> false
         }
+        Log.d("HaPolydash", "ToggleEntityAction isHold for $entityId: $isHold")
 
         if (isHold) {
-            if (!prefs.isCurrentlyArmed(entityId)) {
-                // First tap: Arm the button & play crisp DTMF tone
+            val armed = prefs.isCurrentlyArmed(entityId)
+            Log.d("HaPolydash", "ToggleEntityAction isCurrentlyArmed for $entityId: $armed")
+            if (!armed) {
                 prefs.setArmed(entityId, true)
                 playArmingSound()
+                Log.d("HaPolydash", "ToggleEntityAction ARMED $entityId")
                 Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
                 try {
                     HaCompositeWidget().updateAll(context)
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    Log.e("HaPolydash", "Error updating widget on arm", e)
+                }
                 return
             } else {
-                // Second tap within window: Disarm and execute toggle!
                 prefs.setArmed(entityId, false)
+                Log.d("HaPolydash", "ToggleEntityAction CONFIRMED / DISARMED $entityId")
             }
         }
 
@@ -72,24 +86,28 @@ class ToggleEntityAction : ActionCallback {
         try {
             HaCompositeWidget().updateAll(context)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("HaPolydash", "Error updating widget optimistically", e)
         }
 
         // Call Home Assistant API in background
         val api = HomeAssistantApi(prefs, context)
+        Log.d("HaPolydash", "Calling Home Assistant toggle for $entityId")
         val success = api.callEntityService(entityId, "toggle")
+        Log.d("HaPolydash", "Home Assistant toggle result for $entityId: success=$success")
         prefs.setButtonStatus(entityId, success)
 
         if (success) {
-            playSuccessSound() // Official system confirmation chime for success!
+            playSuccessSound()
         } else {
-            playErrorSound() // Error tone for failure
+            playErrorSound()
         }
 
         // Update widget with result status bar
         try {
             HaCompositeWidget().updateAll(context)
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.e("HaPolydash", "Error updating widget with result", e)
+        }
 
         // Clear status bar after 5 seconds and refresh widget
         CoroutineScope(Dispatchers.IO).launch {
@@ -104,21 +122,27 @@ class ToggleEntityAction : ActionCallback {
         try {
             val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
             toneGen.startTone(ToneGenerator.TONE_DTMF_1, 100)
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.e("HaPolydash", "Error playing arming sound", e)
+        }
     }
 
     private fun playSuccessSound() {
         try {
             val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 95)
             toneGen.startTone(ToneGenerator.TONE_PROP_ACK, 250)
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.e("HaPolydash", "Error playing success sound", e)
+        }
     }
 
     private fun playErrorSound() {
         try {
             val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
             toneGen.startTone(ToneGenerator.TONE_SUP_ERROR, 250)
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.e("HaPolydash", "Error playing error sound", e)
+        }
     }
 
     companion object {
@@ -135,7 +159,7 @@ class RefreshWidgetAction : ActionCallback {
         try {
             HaCompositeWidget().updateAll(context)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("HaPolydash", "Error refreshing widget", e)
         }
     }
 }

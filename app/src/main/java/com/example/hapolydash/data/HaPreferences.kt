@@ -2,6 +2,7 @@ package com.example.hapolydash.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import org.json.JSONObject
 
 class HaPreferences(context: Context, val appWidgetId: Int = -1) {
@@ -315,8 +316,9 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
         } else {
             prefs.getLong(globalKey, 0L)
         }
-        if (timestamp == 0L) return false
-        return (System.currentTimeMillis() - timestamp) < 3500
+        val armed = timestamp != 0L && (System.currentTimeMillis() - timestamp) < 3500
+        Log.d("HaPolydash", "isCurrentlyArmed appWidgetId=$appWidgetId, entityId=$entityId, timestamp=$timestamp, armed=$armed")
+        return armed
     }
 
     fun setArmed(entityId: String, armed: Boolean) {
@@ -332,6 +334,7 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
             if (appWidgetId != -1) editor.remove(instanceKey)
         }
         editor.commit()
+        Log.d("HaPolydash", "setArmed appWidgetId=$appWidgetId, entityId=$entityId, armed=$armed")
     }
 
     // Cached values
