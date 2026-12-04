@@ -272,23 +272,23 @@ class HaCompositeWidget : GlanceAppWidget() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                            ActionButton(b1Entity, b1Name, b1Icon, b1On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b1Entity, b1Name, b1Icon, b1On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                             Spacer(modifier = GlanceModifier.width(2.dp))
-                            ActionButton(b2Entity, b2Name, b2Icon, b2On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b2Entity, b2Name, b2Icon, b2On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                             Spacer(modifier = GlanceModifier.width(2.dp))
-                            ActionButton(b3Entity, b3Name, b3Icon, b3On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b3Entity, b3Name, b3Icon, b3On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                             Spacer(modifier = GlanceModifier.width(2.dp))
-                            ActionButton(b4Entity, b4Name, b4Icon, b4On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b4Entity, b4Name, b4Icon, b4On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         }
                         Spacer(modifier = GlanceModifier.height(3.dp))
                         Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                            ActionButton(b5Entity, b5Name, b5Icon, b5On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b5Entity, b5Name, b5Icon, b5On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                             Spacer(modifier = GlanceModifier.width(2.dp))
-                            ActionButton(b6Entity, b6Name, b6Icon, b6On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b6Entity, b6Name, b6Icon, b6On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                             Spacer(modifier = GlanceModifier.width(2.dp))
-                            ActionButton(b7Entity, b7Name, b7Icon, b7On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b7Entity, b7Name, b7Icon, b7On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                             Spacer(modifier = GlanceModifier.width(2.dp))
-                            ActionButton(b8Entity, b8Name, b8Icon, b8On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                            ActionButton(b8Entity, b8Name, b8Icon, b8On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         }
                     }
                 }
@@ -322,13 +322,13 @@ class HaCompositeWidget : GlanceAppWidget() {
                         modifier = GlanceModifier.fillMaxWidth().height(40.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ActionButton(b1Entity, b1Name, b1Icon, b1On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b1Entity, b1Name, b1Icon, b1On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         Spacer(modifier = GlanceModifier.width(2.dp))
-                        ActionButton(b2Entity, b2Name, b2Icon, b2On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b2Entity, b2Name, b2Icon, b2On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         Spacer(modifier = GlanceModifier.width(2.dp))
-                        ActionButton(b3Entity, b3Name, b3Icon, b3On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b3Entity, b3Name, b3Icon, b3On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         Spacer(modifier = GlanceModifier.width(2.dp))
-                        ActionButton(b4Entity, b4Name, b4Icon, b4On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b4Entity, b4Name, b4Icon, b4On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                     }
                 }
                 else -> {
@@ -411,13 +411,13 @@ class HaCompositeWidget : GlanceAppWidget() {
                             .height(84.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ActionButton(b1Entity, b1Name, b1Icon, b1On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b1Entity, b1Name, b1Icon, b1On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         Spacer(modifier = GlanceModifier.width(2.dp))
-                        ActionButton(b2Entity, b2Name, b2Icon, b2On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b2Entity, b2Name, b2Icon, b2On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         Spacer(modifier = GlanceModifier.width(2.dp))
-                        ActionButton(b3Entity, b3Name, b3Icon, b3On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b3Entity, b3Name, b3Icon, b3On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                         Spacer(modifier = GlanceModifier.width(2.dp))
-                        ActionButton(b4Entity, b4Name, b4Icon, b4On, inactiveBtnBg, textColor, GlanceModifier.defaultWeight().fillMaxHeight())
+                        ActionButton(b4Entity, b4Name, b4Icon, b4On, inactiveBtnBg, textColor, appWidgetId, GlanceModifier.defaultWeight().fillMaxHeight())
                     }
                 }
             }
@@ -554,10 +554,11 @@ class HaCompositeWidget : GlanceAppWidget() {
         isOn: Boolean,
         inactiveBg: Color,
         textColor: Color,
+        appWidgetId: Int,
         modifier: GlanceModifier
     ) {
         val context = LocalContext.current
-        val prefs = HaPreferences(context)
+        val prefs = HaPreferences(context, appWidgetId)
         val isArmed = prefs.isCurrentlyArmed(entityId)
 
         val bg = inactiveBg

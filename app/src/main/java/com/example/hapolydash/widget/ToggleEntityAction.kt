@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.ActionParameters.Key
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.updateAll
 import com.example.hapolydash.data.HaPreferences
@@ -23,13 +24,18 @@ class ToggleEntityAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val entityId = parameters[KEY_ENTITY_ID] ?: return
-        val prefs = HaPreferences(context)
+        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        val prefs = HaPreferences(context, appWidgetId)
 
         val isHold = when {
             entityId.equals(prefs.button1Entity, ignoreCase = true) -> prefs.button1Hold
             entityId.equals(prefs.button2Entity, ignoreCase = true) -> prefs.button2Hold
             entityId.equals(prefs.button3Entity, ignoreCase = true) -> prefs.button3Hold
             entityId.equals(prefs.button4Entity, ignoreCase = true) -> prefs.button4Hold
+            entityId.equals(prefs.button5Entity, ignoreCase = true) -> prefs.button5Hold
+            entityId.equals(prefs.button6Entity, ignoreCase = true) -> prefs.button6Hold
+            entityId.equals(prefs.button7Entity, ignoreCase = true) -> prefs.button7Hold
+            entityId.equals(prefs.button8Entity, ignoreCase = true) -> prefs.button8Hold
             else -> false
         }
 
@@ -55,6 +61,10 @@ class ToggleEntityAction : ActionCallback {
             entityId.equals(prefs.button2Entity, ignoreCase = true) -> prefs.cachedBtn2On = !prefs.cachedBtn2On
             entityId.equals(prefs.button3Entity, ignoreCase = true) -> prefs.cachedBtn3On = !prefs.cachedBtn3On
             entityId.equals(prefs.button4Entity, ignoreCase = true) -> prefs.cachedBtn4On = !prefs.cachedBtn4On
+            entityId.equals(prefs.button5Entity, ignoreCase = true) -> prefs.cachedBtn5On = !prefs.cachedBtn5On
+            entityId.equals(prefs.button6Entity, ignoreCase = true) -> prefs.cachedBtn6On = !prefs.cachedBtn6On
+            entityId.equals(prefs.button7Entity, ignoreCase = true) -> prefs.cachedBtn7On = !prefs.cachedBtn7On
+            entityId.equals(prefs.button8Entity, ignoreCase = true) -> prefs.cachedBtn8On = !prefs.cachedBtn8On
         }
         prefs.setToggleTimestamp(entityId)
 
@@ -71,7 +81,7 @@ class ToggleEntityAction : ActionCallback {
         prefs.setButtonStatus(entityId, success)
 
         if (success) {
-            playSuccessSound() // Pleasant positive acknowledgment tone (TONE_PROP_ACK)
+            playSuccessSound() // Official system confirmation chime for success!
         } else {
             playErrorSound() // Error tone for failure
         }
