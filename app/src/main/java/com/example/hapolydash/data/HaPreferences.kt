@@ -198,9 +198,9 @@ class HaPreferences(context: Context) {
 
     fun setArmed(entityId: String, armed: Boolean) {
         if (armed) {
-            prefs.edit().putLong("armed_$entityId", System.currentTimeMillis()).apply()
+            prefs.edit().putLong("armed_$entityId", System.currentTimeMillis()).commit()
         } else {
-            prefs.edit().remove("armed_$entityId").apply()
+            prefs.edit().remove("armed_$entityId").commit()
         }
     }
 
@@ -234,7 +234,7 @@ class HaPreferences(context: Context) {
         set(value) = setBoolean("cached_b4_on", value)
 
     fun setToggleTimestamp(entityId: String) {
-        prefs.edit().putLong("toggle_ts_$entityId", System.currentTimeMillis()).apply()
+        prefs.edit().putLong("toggle_ts_$entityId", System.currentTimeMillis()).commit()
     }
 
     fun wasRecentlyToggled(entityId: String): Boolean {
@@ -249,7 +249,7 @@ class HaPreferences(context: Context) {
         prefs.edit()
             .putBoolean("status_success_$entityId", success)
             .putLong("status_ts_$entityId", System.currentTimeMillis())
-            .apply()
+            .commit()
     }
 
     fun getButtonStatus(entityId: String): Pair<Boolean, Long>? {
