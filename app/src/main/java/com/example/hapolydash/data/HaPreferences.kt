@@ -8,12 +8,8 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("ha_widget_prefs", Context.MODE_PRIVATE)
 
-    private fun prefixKey(key: String): String {
-        return if (appWidgetId != -1) "w_${appWidgetId}_$key" else key
-    }
-
     private fun getString(key: String, default: String): String {
-        val target = prefixKey(key)
+        val target = if (appWidgetId != -1) "w_${appWidgetId}_$key" else ""
         if (appWidgetId != -1 && prefs.contains(target)) {
             return prefs.getString(target, default) ?: default
         }
@@ -21,11 +17,17 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
     }
 
     private fun setString(key: String, value: String) {
-        prefs.edit().putString(prefixKey(key), value.trim()).commit()
+        val trimmed = value.trim()
+        val editor = prefs.edit()
+        editor.putString(key, trimmed)
+        if (appWidgetId != -1) {
+            editor.putString("w_${appWidgetId}_$key", trimmed)
+        }
+        editor.commit()
     }
 
     private fun getBoolean(key: String): Boolean {
-        val target = prefixKey(key)
+        val target = if (appWidgetId != -1) "w_${appWidgetId}_$key" else ""
         if (appWidgetId != -1 && prefs.contains(target)) {
             return prefs.getBoolean(target, false)
         }
@@ -33,11 +35,16 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
     }
 
     private fun setBoolean(key: String, value: Boolean) {
-        prefs.edit().putBoolean(prefixKey(key), value).commit()
+        val editor = prefs.edit()
+        editor.putBoolean(key, value)
+        if (appWidgetId != -1) {
+            editor.putBoolean("w_${appWidgetId}_$key", value)
+        }
+        editor.commit()
     }
 
     private fun getFloat(key: String, default: Float): Float {
-        val target = prefixKey(key)
+        val target = if (appWidgetId != -1) "w_${appWidgetId}_$key" else ""
         if (appWidgetId != -1 && prefs.contains(target)) {
             return prefs.getFloat(target, default)
         }
@@ -45,7 +52,12 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
     }
 
     private fun setFloat(key: String, value: Float) {
-        prefs.edit().putFloat(prefixKey(key), value).commit()
+        val editor = prefs.edit()
+        editor.putFloat(key, value)
+        if (appWidgetId != -1) {
+            editor.putFloat("w_${appWidgetId}_$key", value)
+        }
+        editor.commit()
     }
 
     private fun formatUrl(raw: String): String {
@@ -296,18 +308,30 @@ class HaPreferences(context: Context, val appWidgetId: Int = -1) {
         set(value) = setBoolean("btn_8_hold", value)
 
     fun isCurrentlyArmed(entityId: String): Boolean {
-        val timestamp = prefs.getLong("armed_${appWidgetId}_$entityId", 0L)
-        if (timestamp == 0L) return prefs.getLong("armed_$entityId", 0L).let { if (it == 0L) false else (System.currentTimeMillis() - it) < 3500 }
+        val globalKey = "armed_$entityId"
+        val instanceKey = if (appWidgetId != -1) "armed_${appWidgetId}_$entityId" else ""
+        val timestamp = if (instanceKey.isNotBlank() && prefs.contains(instanceKey)) {
+            prefs.getLong(instanceKey, 0L)
+        } else {
+            prefs.getLong(globalKey, 0L)
+        }
+        if (timestamp == 0L) return false
         return (System.currentTimeMillis() - timestamp) < 3500
     }
 
     fun setArmed(entityId: String, armed: Boolean) {
-        val key = "armed_${appWidgetId}_$entityId"
+        val editor = prefs.edit()
+        val globalKey = "armed_$entityId"
+        val instanceKey = if (appWidgetId != -1) "armed_${appWidgetId}_$entityId" else globalKey
         if (armed) {
-            prefs.edit().putLong(key, System.currentTimeMillis()).commit()
+            val now = System.currentTimeMillis()
+            editor.putLong(globalKey, now)
+            if (appWidgetId != -1) editor.putLong(instanceKey, now)
         } else {
-            prefs.edit().remove(key).commit()
+            editor.remove(globalKey)
+            if (appWidgetId != -1) editor.remove(instanceKey)
         }
+        editor.commit()
     }
 
     // Cached values
