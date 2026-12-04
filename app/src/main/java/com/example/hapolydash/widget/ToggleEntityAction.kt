@@ -35,9 +35,9 @@ class ToggleEntityAction : ActionCallback {
 
         if (isHold) {
             if (!prefs.isCurrentlyArmed(entityId)) {
-                // First tap: Arm the button & play 1 short beep (100ms)
+                // First tap: Arm the button & play crisp DTMF tone
                 prefs.setArmed(entityId, true)
-                playBeep(100)
+                playArmingSound()
                 Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
                 try {
                     HaCompositeWidget().updateAll(context)
@@ -71,9 +71,9 @@ class ToggleEntityAction : ActionCallback {
         prefs.setButtonStatus(entityId, success)
 
         if (success) {
-            playBeep(350) // 1 longer, satisfying confirmation beep (350ms) for success!
+            playSuccessSound() // Official system confirmation chime for success!
         } else {
-            playErrorBeep() // Error tone for failure
+            playErrorSound() // Error tone for failure
         }
 
         // Update widget with result status bar
@@ -90,14 +90,21 @@ class ToggleEntityAction : ActionCallback {
         }
     }
 
-    private fun playBeep(durationMs: Int) {
+    private fun playArmingSound() {
         try {
-            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
-            toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, durationMs)
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+            toneGen.startTone(ToneGenerator.TONE_DTMF_1, 100)
         } catch (_: Exception) {}
     }
 
-    private fun playErrorBeep() {
+    private fun playSuccessSound() {
+        try {
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+            toneGen.startTone(ToneGenerator.TONE_SUP_CONFIRM, 300)
+        } catch (_: Exception) {}
+    }
+
+    private fun playErrorSound() {
         try {
             val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
             toneGen.startTone(ToneGenerator.TONE_SUP_ERROR, 250)
