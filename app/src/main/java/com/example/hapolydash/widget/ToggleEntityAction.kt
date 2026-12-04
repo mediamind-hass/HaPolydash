@@ -6,6 +6,7 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.ActionParameters.Key
 import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.updateAll
 import com.example.hapolydash.data.HaPreferences
 import com.example.hapolydash.data.HomeAssistantApi
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +37,7 @@ class ToggleEntityAction : ActionCallback {
                 prefs.setArmed(entityId, true)
                 Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
                 try {
-                    HaCompositeWidget().update(context, glanceId)
+                    HaCompositeWidget().updateAll(context)
                 } catch (_: Exception) {}
                 return
             } else {
@@ -56,7 +57,7 @@ class ToggleEntityAction : ActionCallback {
 
         // Update widget immediately with optimistic state
         try {
-            HaCompositeWidget().update(context, glanceId)
+            HaCompositeWidget().updateAll(context)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -68,14 +69,14 @@ class ToggleEntityAction : ActionCallback {
 
         // Update widget with result status bar
         try {
-            HaCompositeWidget().update(context, glanceId)
+            HaCompositeWidget().updateAll(context)
         } catch (_: Exception) {}
 
         // Clear status bar after 5 seconds and refresh widget
         CoroutineScope(Dispatchers.IO).launch {
             delay(5000)
             try {
-                HaCompositeWidget().update(context, glanceId)
+                HaCompositeWidget().updateAll(context)
             } catch (_: Exception) {}
         }
     }
@@ -92,7 +93,7 @@ class RefreshWidgetAction : ActionCallback {
         parameters: ActionParameters
     ) {
         try {
-            HaCompositeWidget().update(context, glanceId)
+            HaCompositeWidget().updateAll(context)
         } catch (e: Exception) {
             e.printStackTrace()
         }
