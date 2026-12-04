@@ -1,6 +1,8 @@
 package com.example.hapolydash.widget
 
 import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.widget.Toast
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
@@ -33,8 +35,9 @@ class ToggleEntityAction : ActionCallback {
 
         if (isHold) {
             if (!prefs.isCurrentlyArmed(entityId)) {
-                // First tap: Arm the button (do not toggle yet!)
+                // First tap: Arm the button & play 1 acoustic beep!
                 prefs.setArmed(entityId, true)
+                playBeep(1)
                 Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
                 try {
                     HaCompositeWidget().updateAll(context)
@@ -67,6 +70,12 @@ class ToggleEntityAction : ActionCallback {
         val success = api.callEntityService(entityId, "toggle")
         prefs.setButtonStatus(entityId, success)
 
+        if (success) {
+            playBeep(2) // 2 acoustic beeps for successful execution!
+        } else {
+            playErrorBeep() // Error tone for failure
+        }
+
         // Update widget with result status bar
         try {
             HaCompositeWidget().updateAll(context)
@@ -79,6 +88,25 @@ class ToggleEntityAction : ActionCallback {
                 HaCompositeWidget().updateAll(context)
             } catch (_: Exception) {}
         }
+    }
+
+    private fun playBeep(count: Int) {
+        try {
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+            for (i in 0 until count) {
+                toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
+                if (count > 1 && i < count - 1) {
+                    Thread.sleep(120)
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun playErrorBeep() {
+        try {
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+            toneGen.startTone(ToneGenerator.TONE_SUP_ERROR, 250)
+        } catch (_: Exception) {}
     }
 
     companion object {
