@@ -13,6 +13,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -204,7 +205,7 @@ class HaCompositeWidget : GlanceAppWidget() {
         val accentColor = Color(0xFF00ADB5)
         val textColor = Color(0xFFF1F5F9)
         val mutedTextColor = Color(0xFF94A3B8)
-        val activeBtnBg = Color(0xFF00ADB5)
+        val activeBtnBg = Color(0xFF1A1C23)
         val inactiveBtnBg = Color(0xFF1A1C23)
 
         Column(
@@ -341,7 +342,6 @@ class HaCompositeWidget : GlanceAppWidget() {
                     name = b1Name,
                     icon = b1Icon,
                     isOn = b1On,
-                    activeBg = activeBtnBg,
                     inactiveBg = inactiveBtnBg,
                     textColor = textColor,
                     modifier = GlanceModifier.defaultWeight().fillMaxHeight()
@@ -352,7 +352,6 @@ class HaCompositeWidget : GlanceAppWidget() {
                     name = b2Name,
                     icon = b2Icon,
                     isOn = b2On,
-                    activeBg = activeBtnBg,
                     inactiveBg = inactiveBtnBg,
                     textColor = textColor,
                     modifier = GlanceModifier.defaultWeight().fillMaxHeight()
@@ -363,7 +362,6 @@ class HaCompositeWidget : GlanceAppWidget() {
                     name = b3Name,
                     icon = b3Icon,
                     isOn = b3On,
-                    activeBg = activeBtnBg,
                     inactiveBg = inactiveBtnBg,
                     textColor = textColor,
                     modifier = GlanceModifier.defaultWeight().fillMaxHeight()
@@ -374,7 +372,6 @@ class HaCompositeWidget : GlanceAppWidget() {
                     name = b4Name,
                     icon = b4Icon,
                     isOn = b4On,
-                    activeBg = activeBtnBg,
                     inactiveBg = inactiveBtnBg,
                     textColor = textColor,
                     modifier = GlanceModifier.defaultWeight().fillMaxHeight()
@@ -519,16 +516,19 @@ class HaCompositeWidget : GlanceAppWidget() {
         name: String,
         icon: String,
         isOn: Boolean,
-        activeBg: Color,
         inactiveBg: Color,
         textColor: Color,
         modifier: GlanceModifier
     ) {
-        val bg = if (isOn) activeBg else inactiveBg
-        val highlightColor = if (isOn) Color(0x99FFFFFF) else Color(0x66FFFFFF)
-        val shadowColor = if (isOn) Color(0x33000000) else Color(0xFF111318)
-        val iconTint = if (isOn) Color.White else Color(0xFF94A3B8)
-        val textCol = if (isOn) textColor else Color(0xFF94A3B8)
+        val context = LocalContext.current
+        val prefs = HaPreferences(context)
+        val isArmed = prefs.isCurrentlyArmed(entityId)
+
+        val bg = inactiveBg
+        val highlightColor = if (isArmed) Color(0xFFFF9800) else Color(0x66FFFFFF)
+        val shadowColor = if (isArmed) Color(0xFFFF5722) else Color(0xFF111318)
+        val iconTint = if (isArmed) Color(0xFFFF9800) else Color(0xFFF1F5F9)
+        val textCol = textColor
         val iconSymbol = mdiToEmoji(icon, entityId, name, isOn)
 
         // Triple-layer 3D raised metallic bevel structure

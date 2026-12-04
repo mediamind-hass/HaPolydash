@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -95,18 +96,22 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
     var b1Entity by remember { mutableStateOf(prefs.button1Entity) }
     var b1Name by remember { mutableStateOf(prefs.button1Name) }
     var b1Icon by remember { mutableStateOf(prefs.button1Icon) }
+    var b1Hold by remember { mutableStateOf(prefs.button1Hold) }
 
     var b2Entity by remember { mutableStateOf(prefs.button2Entity) }
     var b2Name by remember { mutableStateOf(prefs.button2Name) }
     var b2Icon by remember { mutableStateOf(prefs.button2Icon) }
+    var b2Hold by remember { mutableStateOf(prefs.button2Hold) }
 
     var b3Entity by remember { mutableStateOf(prefs.button3Entity) }
     var b3Name by remember { mutableStateOf(prefs.button3Name) }
     var b3Icon by remember { mutableStateOf(prefs.button3Icon) }
+    var b3Hold by remember { mutableStateOf(prefs.button3Hold) }
 
     var b4Entity by remember { mutableStateOf(prefs.button4Entity) }
     var b4Name by remember { mutableStateOf(prefs.button4Name) }
     var b4Icon by remember { mutableStateOf(prefs.button4Icon) }
+    var b4Hold by remember { mutableStateOf(prefs.button4Hold) }
 
     var isTesting by remember { mutableStateOf(false) }
 
@@ -244,9 +249,11 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = b1Entity,
                 onEntityChange = { b1Entity = it },
                 icon = b1Icon,
-                onIconChange = { b1Icon = it }
+                onIconChange = { b1Icon = it },
+                isHold = b1Hold,
+                onHoldChange = { b1Hold = it }
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             SensorInputRow(
                 label = "Pulsante 2",
                 name = b2Name,
@@ -254,9 +261,11 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = b2Entity,
                 onEntityChange = { b2Entity = it },
                 icon = b2Icon,
-                onIconChange = { b2Icon = it }
+                onIconChange = { b2Icon = it },
+                isHold = b2Hold,
+                onHoldChange = { b2Hold = it }
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             SensorInputRow(
                 label = "Pulsante 3",
                 name = b3Name,
@@ -264,9 +273,11 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = b3Entity,
                 onEntityChange = { b3Entity = it },
                 icon = b3Icon,
-                onIconChange = { b3Icon = it }
+                onIconChange = { b3Icon = it },
+                isHold = b3Hold,
+                onHoldChange = { b3Hold = it }
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             SensorInputRow(
                 label = "Pulsante 4",
                 name = b4Name,
@@ -274,7 +285,9 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 entity = b4Entity,
                 onEntityChange = { b4Entity = it },
                 icon = b4Icon,
-                onIconChange = { b4Icon = it }
+                onIconChange = { b4Icon = it },
+                isHold = b4Hold,
+                onHoldChange = { b4Hold = it }
             )
         }
 
@@ -315,18 +328,22 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                     prefs.button1Entity = b1Entity
                     prefs.button1Name = b1Name
                     prefs.button1Icon = b1Icon
+                    prefs.button1Hold = b1Hold
 
                     prefs.button2Entity = b2Entity
                     prefs.button2Name = b2Name
                     prefs.button2Icon = b2Icon
+                    prefs.button2Hold = b2Hold
 
                     prefs.button3Entity = b3Entity
                     prefs.button3Name = b3Name
                     prefs.button3Icon = b3Icon
+                    prefs.button3Hold = b3Hold
 
                     prefs.button4Entity = b4Entity
                     prefs.button4Name = b4Name
                     prefs.button4Icon = b4Icon
+                    prefs.button4Hold = b4Hold
 
                     val api = HomeAssistantApi(prefs, context)
                     val result = api.testConnectionDetails()
@@ -492,7 +509,9 @@ fun SensorInputRow(
     entity: String,
     onEntityChange: (String) -> Unit,
     icon: String,
-    onIconChange: (String) -> Unit
+    onIconChange: (String) -> Unit,
+    isHold: Boolean,
+    onHoldChange: (Boolean) -> Unit
 ) {
     Column {
         Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -520,6 +539,15 @@ fun SensorInputRow(
                 modifier = Modifier.weight(0.25f),
                 singleLine = true
             )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(
+                checked = isHold,
+                onCheckedChange = onHoldChange
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(text = "Conferma di sicurezza (Doppio tocco anti-tocchi involontari)", fontSize = 11.sp)
         }
     }
 }

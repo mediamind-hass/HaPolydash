@@ -173,6 +173,36 @@ class HaPreferences(context: Context) {
         get() = getString("btn_4_icon", "mdi:shield")
         set(value) = setString("btn_4_icon", value)
 
+    var button1Hold: Boolean
+        get() = getBoolean("btn_1_hold")
+        set(value) = setBoolean("btn_1_hold", value)
+
+    var button2Hold: Boolean
+        get() = getBoolean("btn_2_hold")
+        set(value) = setBoolean("btn_2_hold", value)
+
+    var button3Hold: Boolean
+        get() = getBoolean("btn_3_hold")
+        set(value) = setBoolean("btn_3_hold", value)
+
+    var button4Hold: Boolean
+        get() = getBoolean("btn_4_hold")
+        set(value) = setBoolean("btn_4_hold", value)
+
+    fun isCurrentlyArmed(entityId: String): Boolean {
+        val timestamp = prefs.getLong("armed_$entityId", 0L)
+        if (timestamp == 0L) return false
+        return (System.currentTimeMillis() - timestamp) < 3500
+    }
+
+    fun setArmed(entityId: String, armed: Boolean) {
+        if (armed) {
+            prefs.edit().putLong("armed_$entityId", System.currentTimeMillis()).apply()
+        } else {
+            prefs.edit().remove("armed_$entityId").apply()
+        }
+    }
+
     // Cached values for offline/background resilience
     var cachedSensor1Val: String
         get() = getString("cached_s1_val", "---")

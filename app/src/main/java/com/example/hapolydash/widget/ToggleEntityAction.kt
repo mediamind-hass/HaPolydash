@@ -1,6 +1,7 @@
 package com.example.hapolydash.widget
 
 import android.content.Context
+import android.widget.Toast
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.ActionParameters.Key
@@ -20,6 +21,29 @@ class ToggleEntityAction : ActionCallback {
     ) {
         val entityId = parameters[KEY_ENTITY_ID] ?: return
         val prefs = HaPreferences(context)
+
+        val isHold = when {
+            entityId.equals(prefs.button1Entity, ignoreCase = true) -> prefs.button1Hold
+            entityId.equals(prefs.button2Entity, ignoreCase = true) -> prefs.button2Hold
+            entityId.equals(prefs.button3Entity, ignoreCase = true) -> prefs.button3Hold
+            entityId.equals(prefs.button4Entity, ignoreCase = true) -> prefs.button4Hold
+            else -> false
+        }
+
+        if (isHold) {
+            if (!prefs.isCurrentlyArmed(entityId)) {
+                // First tap: Arm the button (do not toggle yet!)
+                prefs.setArmed(entityId, true)
+                Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
+                try {
+                    HaCompositeWidget().update(context, glanceId)
+                } catch (_: Exception) {}
+                return
+            } else {
+                // Second tap within window: Disarm and execute toggle!
+                prefs.setArmed(entityId, false)
+            }
+        }
 
         // Optimistic toggle with case-insensitive matching
         when {
