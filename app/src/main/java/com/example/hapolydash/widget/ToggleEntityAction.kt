@@ -63,11 +63,17 @@ class ToggleEntityAction : ActionCallback {
 
         // Call Home Assistant API in background
         val api = HomeAssistantApi(prefs, context)
-        api.callEntityService(entityId, "toggle")
+        val success = api.callEntityService(entityId, "toggle")
+        prefs.setButtonStatus(entityId, success)
 
-        // Refresh again after delay to sync with HA actual state
+        // Update widget with result status bar
+        try {
+            HaCompositeWidget().update(context, glanceId)
+        } catch (_: Exception) {}
+
+        // Clear status bar after 5 seconds and refresh widget
         CoroutineScope(Dispatchers.IO).launch {
-            delay(2000)
+            delay(5000)
             try {
                 HaCompositeWidget().update(context, glanceId)
             } catch (_: Exception) {}

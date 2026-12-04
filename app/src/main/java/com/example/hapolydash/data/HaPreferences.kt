@@ -245,6 +245,21 @@ class HaPreferences(context: Context) {
     val isConfigured: Boolean
         get() = serverUrl.isNotBlank() && token.isNotBlank()
 
+    fun setButtonStatus(entityId: String, success: Boolean) {
+        prefs.edit()
+            .putBoolean("status_success_$entityId", success)
+            .putLong("status_ts_$entityId", System.currentTimeMillis())
+            .apply()
+    }
+
+    fun getButtonStatus(entityId: String): Pair<Boolean, Long>? {
+        val ts = prefs.getLong("status_ts_$entityId", 0L)
+        if (ts == 0L) return null
+        if ((System.currentTimeMillis() - ts) > 5000) return null
+        val success = prefs.getBoolean("status_success_$entityId", false)
+        return Pair(success, ts)
+    }
+
     fun exportToJson(): String {
         val map = mapOf(
             "serverUrl" to serverUrl,

@@ -580,6 +580,22 @@ class HaCompositeWidget : GlanceAppWidget() {
                                 fontWeight = FontWeight.Bold
                             )
                         )
+                        val status = prefs.getButtonStatus(entityId)
+                        val statusBarColor = when {
+                            status != null && status.first -> Color(0xFF4CAF50) // Green for success
+                            status != null && !status.first -> Color(0xFFF44336) // Red for failure
+                            else -> null
+                        }
+                        if (statusBarColor != null) {
+                            Spacer(modifier = GlanceModifier.height(2.dp))
+                            Box(
+                                modifier = GlanceModifier
+                                    .fillMaxWidth()
+                                    .height(3.dp)
+                                    .background(ColorProvider(day = statusBarColor, night = statusBarColor))
+                                    .cornerRadius(1.5.dp)
+                            ) {}
+                        }
                     }
                 }
             }
