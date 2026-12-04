@@ -35,9 +35,9 @@ class ToggleEntityAction : ActionCallback {
 
         if (isHold) {
             if (!prefs.isCurrentlyArmed(entityId)) {
-                // First tap: Arm the button & play 1 acoustic beep!
+                // First tap: Arm the button & play 1 short beep (100ms)
                 prefs.setArmed(entityId, true)
-                playBeep(1)
+                playBeep(100)
                 Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
                 try {
                     HaCompositeWidget().updateAll(context)
@@ -71,7 +71,7 @@ class ToggleEntityAction : ActionCallback {
         prefs.setButtonStatus(entityId, success)
 
         if (success) {
-            playBeep(2) // 2 acoustic beeps for successful execution!
+            playBeep(350) // 1 longer, satisfying confirmation beep (350ms) for success!
         } else {
             playErrorBeep() // Error tone for failure
         }
@@ -90,21 +90,16 @@ class ToggleEntityAction : ActionCallback {
         }
     }
 
-    private fun playBeep(count: Int) {
+    private fun playBeep(durationMs: Int) {
         try {
-            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
-            for (i in 0 until count) {
-                toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
-                if (count > 1 && i < count - 1) {
-                    Thread.sleep(120)
-                }
-            }
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+            toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, durationMs)
         } catch (_: Exception) {}
     }
 
     private fun playErrorBeep() {
         try {
-            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
             toneGen.startTone(ToneGenerator.TONE_SUP_ERROR, 250)
         } catch (_: Exception) {}
     }
