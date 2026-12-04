@@ -6,8 +6,10 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,6 +116,52 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
     var b4Hold by remember { mutableStateOf(prefs.button4Hold) }
 
     var isTesting by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        uri?.let {
+            try {
+                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                    val jsonStr = prefs.exportToJson()
+                    outputStream.write(jsonStr.toByteArray())
+                }
+                Toast.makeText(context, "Configurazione esportata con successo!", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Errore esportazione: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            try {
+                val jsonStr = context.contentResolver.openInputStream(uri)?.bufferedReader().use { it?.readText() }
+                if (jsonStr != null) {
+                    prefs.importFromJson(jsonStr)
+                    serverUrl = prefs.serverUrl
+                    token = prefs.token
+                    cameraEntity = prefs.cameraEntity
+                    s1Entity = prefs.sensor1Entity; s1Name = prefs.sensor1Name; s1Unit = prefs.sensor1Unit; s1Icon = prefs.sensor1Icon; s1Min = prefs.sensor1Min.toString(); s1Max = prefs.sensor1Max.toString()
+                    s2Entity = prefs.sensor2Entity; s2Name = prefs.sensor2Name; s2Unit = prefs.sensor2Unit; s2Icon = prefs.sensor2Icon; s2Min = prefs.sensor2Min.toString(); s2Max = prefs.sensor2Max.toString()
+                    s3Entity = prefs.sensor3Entity; s3Name = prefs.sensor3Name; s3Unit = prefs.sensor3Unit; s3Icon = prefs.sensor3Icon; s3Min = prefs.sensor3Min.toString(); s3Max = prefs.sensor3Max.toString()
+                    b1Entity = prefs.button1Entity; b1Name = prefs.button1Name; b1Icon = prefs.button1Icon; b1Hold = prefs.button1Hold
+                    b2Entity = prefs.button2Entity; b2Name = prefs.button2Name; b2Icon = prefs.button2Icon; b2Hold = prefs.button2Hold
+                    b3Entity = prefs.button3Entity; b3Name = prefs.button3Name; b3Icon = prefs.button3Icon; b3Hold = prefs.button3Hold
+                    b4Entity = prefs.button4Entity; b4Name = prefs.button4Name; b4Icon = prefs.button4Icon; b4Hold = prefs.button4Hold
+
+                    Toast.makeText(context, "Configurazione importata con successo!", Toast.LENGTH_LONG).show()
+                    scope.launch {
+                        HaCompositeWidget().updateAll(context)
+                    }
+                }
+            } catch (e: Exception) {
+                Toast.makeText(context, "Errore importazione: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     Column(
         modifier = modifier
@@ -289,6 +337,31 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
                 isHold = b4Hold,
                 onHoldChange = { b4Hold = it }
             )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 5. BACKUP & RESTORE SECTION
+        SectionCard(title = "📂 Backup & Ripristino Configurazione") {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = {
+                        exportLauncher.launch("hapolydash_config.json")
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("📤 Esporta JSON", fontSize = 12.sp)
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        importLauncher.launch(arrayOf("application/json", "*/*"))
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("📥 Importa JSON", fontSize = 12.sp)
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))

@@ -2,6 +2,7 @@ package com.example.hapolydash.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONObject
 
 class HaPreferences(context: Context) {
     private val prefs: SharedPreferences =
@@ -243,4 +244,74 @@ class HaPreferences(context: Context) {
 
     val isConfigured: Boolean
         get() = serverUrl.isNotBlank() && token.isNotBlank()
+
+    fun exportToJson(): String {
+        val map = mapOf(
+            "serverUrl" to serverUrl,
+            "token" to token,
+            "cameraEntity" to cameraEntity,
+            "sensor1Entity" to sensor1Entity, "sensor1Name" to sensor1Name, "sensor1Unit" to sensor1Unit, "sensor1Icon" to sensor1Icon, "sensor1Min" to sensor1Min, "sensor1Max" to sensor1Max,
+            "sensor2Entity" to sensor2Entity, "sensor2Name" to sensor2Name, "sensor2Unit" to sensor2Unit, "sensor2Icon" to sensor2Icon, "sensor2Min" to sensor2Min, "sensor2Max" to sensor2Max,
+            "sensor3Entity" to sensor3Entity, "sensor3Name" to sensor3Name, "sensor3Unit" to sensor3Unit, "sensor3Icon" to sensor3Icon, "sensor3Min" to sensor3Min, "sensor3Max" to sensor3Max,
+            "button1Entity" to button1Entity, "button1Name" to button1Name, "button1Icon" to button1Icon, "button1Hold" to button1Hold,
+            "button2Entity" to button2Entity, "button2Name" to button2Name, "button2Icon" to button2Icon, "button2Hold" to button2Hold,
+            "button3Entity" to button3Entity, "button3Name" to button3Name, "button3Icon" to button3Icon, "button3Hold" to button3Hold,
+            "button4Entity" to button4Entity, "button4Name" to button4Name, "button4Icon" to button4Icon, "button4Hold" to button4Hold
+        )
+        val json = JSONObject(map)
+        return json.toString(4)
+    }
+
+    fun importFromJson(jsonStr: String) {
+        try {
+            val json = JSONObject(jsonStr)
+            if (json.has("serverUrl")) serverUrl = json.getString("serverUrl")
+            if (json.has("token")) token = json.getString("token")
+            if (json.has("cameraEntity")) cameraEntity = json.getString("cameraEntity")
+
+            if (json.has("sensor1Entity")) sensor1Entity = json.getString("sensor1Entity")
+            if (json.has("sensor1Name")) sensor1Name = json.getString("sensor1Name")
+            if (json.has("sensor1Unit")) sensor1Unit = json.getString("sensor1Unit")
+            if (json.has("sensor1Icon")) sensor1Icon = json.getString("sensor1Icon")
+            if (json.has("sensor1Min")) sensor1Min = json.getDouble("sensor1Min").toFloat()
+            if (json.has("sensor1Max")) sensor1Max = json.getDouble("sensor1Max").toFloat()
+
+            if (json.has("sensor2Entity")) sensor2Entity = json.getString("sensor2Entity")
+            if (json.has("sensor2Name")) sensor2Name = json.getString("sensor2Name")
+            if (json.has("sensor2Unit")) sensor2Unit = json.getString("sensor2Unit")
+            if (json.has("sensor2Icon")) sensor2Icon = json.getString("sensor2Icon")
+            if (json.has("sensor2Min")) sensor2Min = json.getDouble("sensor2Min").toFloat()
+            if (json.has("sensor2Max")) sensor2Max = json.getDouble("sensor2Max").toFloat()
+
+            if (json.has("sensor3Entity")) sensor3Entity = json.getString("sensor3Entity")
+            if (json.has("sensor3Name")) sensor3Name = json.getString("sensor3Name")
+            if (json.has("sensor3Unit")) sensor3Unit = json.getString("sensor3Unit")
+            if (json.has("sensor3Icon")) sensor3Icon = json.getString("sensor3Icon")
+            if (json.has("sensor3Min")) sensor3Min = json.getDouble("sensor3Min").toFloat()
+            if (json.has("sensor3Max")) sensor3Max = json.getDouble("sensor3Max").toFloat()
+
+            if (json.has("button1Entity")) button1Entity = json.getString("button1Entity")
+            if (json.has("button1Name")) button1Name = json.getString("button1Name")
+            if (json.has("button1Icon")) button1Icon = json.getString("button1Icon")
+            if (json.has("button1Hold")) button1Hold = json.getBoolean("button1Hold")
+
+            if (json.has("button2Entity")) button2Entity = json.getString("button2Entity")
+            if (json.has("button2Name")) button2Name = json.getString("button2Name")
+            if (json.has("button2Icon")) button2Icon = json.getString("button2Icon")
+            if (json.has("button2Hold")) button2Hold = json.getBoolean("button2Hold")
+
+            if (json.has("button3Entity")) button3Entity = json.getString("button3Entity")
+            if (json.has("button3Name")) button3Name = json.getString("button3Name")
+            if (json.has("button3Icon")) button3Icon = json.getString("button3Icon")
+            if (json.has("button3Hold")) button3Hold = json.getBoolean("button3Hold")
+
+            if (json.has("button4Entity")) button4Entity = json.getString("button4Entity")
+            if (json.has("button4Name")) button4Name = json.getString("button4Name")
+            if (json.has("button4Icon")) button4Icon = json.getString("button4Icon")
+            if (json.has("button4Hold")) button4Hold = json.getBoolean("button4Hold")
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw IllegalArgumentException("File JSON non valido o corrotto: ${e.message}")
+        }
+    }
 }
