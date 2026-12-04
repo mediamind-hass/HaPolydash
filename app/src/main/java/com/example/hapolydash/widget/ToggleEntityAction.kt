@@ -71,7 +71,7 @@ class ToggleEntityAction : ActionCallback {
         prefs.setButtonStatus(entityId, success)
 
         if (success) {
-            playSuccessSound() // Official system confirmation chime for success!
+            playSuccessSound() // Pleasant positive acknowledgment tone (TONE_PROP_ACK)
         } else {
             playErrorSound() // Error tone for failure
         }
@@ -99,8 +99,8 @@ class ToggleEntityAction : ActionCallback {
 
     private fun playSuccessSound() {
         try {
-            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
-            toneGen.startTone(ToneGenerator.TONE_SUP_CONFIRM, 300)
+            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 95)
+            toneGen.startTone(ToneGenerator.TONE_PROP_ACK, 250)
         } catch (_: Exception) {}
     }
 
