@@ -46,6 +46,46 @@ Pre-compiled APK binaries are available on the [GitHub Releases](https://github.
 
 ---
 
+## 🎨 Supported MDI Icons Reference
+
+You can type any standard Home Assistant Material Design Icon name (with or without the `mdi:` prefix) in the configuration screen. Here are the supported categories and mappings:
+
+| Category | MDI Keywords | Rendered Symbol |
+| :--- | :--- | :--- |
+| **Lighting** | `lightbulb`, `light`, `lamp`, `bulb` | `💡` |
+| | `lightbulb-group`, `lightbulb-multiple` | `💡💡` |
+| | `lightbulb-off` | `💡🔌` |
+| | `ceiling-light` | `🛸` |
+| | `desk-lamp`, `floor-lamp` | `🛋️` |
+| | `spotlight` | `🔦` |
+| | `led` | `🌈` |
+| | `string-lights`, `outdoor-lighting` | `🏮` |
+| **Doors & Access** | `door`, `door-open`, `door-sliding` | `🚪`, `🚪🔓`, `🚪↔️` |
+| | `gate`, `cancello` | `⛩️` |
+| | `garage` | `🚗` |
+| | `window` | `🪟` |
+| **Security & Locks** | `shield`, `security`, `alarm` | `🛡️` (On) / `🛡` (Off) |
+| | `shield-check`, `shield-check-outline` | `🛡️✅`, `🛡️☑️` |
+| | `lock`, `lock-open`, `lock-unlocked` | `🔒`, `🔓` |
+| **Energy & Power** | `battery`, `battery-charging` | `🔋`, `⚡🔋` |
+| | `solar`, `sun` | `☀️` |
+| | `power`, `flash`, `transmission-tower` | `⚡` |
+| | `switch`, `toggle` | `🎚️` |
+| | `plug`, `outlet`, `socket` | `🔌` |
+| **Climate & Environment**| `thermometer`, `temp` | `🌡️` |
+| | `fire`, `heat`, `heater`, `radiator` | `🔥` |
+| | `water`, `drop` | `💧` |
+| | `fan`, `vent` | `🌀` |
+| **Smart Home & Tech** | `home`, `house` | `🏠` |
+| | `camera`, `cctv` | `📷` |
+| | `wifi`, `router` | `🛜` |
+| | `tv`, `television` | `📺` |
+| | `sofa`, `couch` | `🛋️` |
+| | `bed` | `🛏️` |
+| | `music`, `speaker`, `audio` | `🎵` |
+
+---
+
 ## Tech Stack
 
 - **UI**: Jetpack Compose (App Settings) & Jetpack Glance (Home Screen Widget)
