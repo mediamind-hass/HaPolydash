@@ -5,7 +5,7 @@ An Android App & Home Screen Widget (built with **Jetpack Compose** & **Jetpack 
 ![Android](https://img.shields.io/badge/Platform-Android-green)
 ![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)
 ![Jetpack Glance](https://img.shields.io/badge/UI-Jetpack%20Glance-orange)
-![Version](https://img.shields.io/badge/Version-1.0.1-blue)
+![Version](https://img.shields.io/badge/Version-1.1.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 ---
@@ -22,20 +22,25 @@ Pre-compiled APK binaries are available on the [GitHub Releases](https://github.
 
 ---
 
-## Features
+## Features (v1.1.0)
 
-- **Live Camera Snapshot (66% Width x 66% Height)**:
-  - Fetches live camera frames via Home Assistant REST API with one-tap refresh button 🔄.
-- **3 Sensor Tiles (33% Width x 66% Height)**:
-  - Stacked vertically on 3 lines with custom MDI icons (with precise variation support like `door-sliding`, `shield-check`, etc.), bold values, and **10-segment gradient level bars** with dark-to-bright shading.
+- **Layout Preset Modes**:
+  1. **Classic**: Original layout featuring live camera snapshot (66%), 3 vertical sensor tiles, and 4 action buttons.
+  2. **Controls Only (8-Buttons Grid)**: A clean 4x2 grid (2 rows of 4 buttons) with 3D metallic styling and safety hold locks, ideal for spaces without cameras.
+  3. **Sensors & Controls (6-Sensors)**: Top half featuring 6 sensor tiles in two columns with MDI icons and gradient progress bars, combined with 4 bottom control buttons.
+- **Multi-Widget Support (`appWidgetId`)**:
+  - Add multiple independent widget instances to your home screen. Each widget maintains its own tailored layout and entity configuration.
+  - Quick settings gear icon (`⚙️`) directly on each widget to open its individual configuration.
+- **3 Sensor / 6 Sensor Tiles**:
+  - Custom MDI icons with precise variation support (e.g., `door-sliding`, `shield-check`, etc.), bold values, and **10-segment gradient level bars** with dark-to-bright shading.
   - Fully configurable Min/Max ranges and units (`V`, `W`, `kW`, `°C`, `%`, etc.).
-- **4 Action Buttons (100% Width x 33% Height)**:
-  - Interactive toggle buttons at the bottom for relays, switches, lights, or scenes.
-  - **3D Metallic Emboss & Shadow styling** with frosted steel bezel and robust layout optimized for Samsung One UI.
-  - **Hold-to-Confirm Safety Mode (Anti-accidental activation)**: Optional double-tap confirmation with striking orange warning glow (`#FF9800`) to prevent accidental gate or door triggers.
+- **Action Buttons & Acoustic Feedback**:
+  - Interactive toggle buttons with **3D Metallic Emboss & Shadow styling** optimized for Samsung One UI.
+  - **Hold-to-Confirm Safety Mode (Anti-accidental activation)**: Double-tap confirmation with acoustic confirmation feedback (DTMF arming tone & TONE_PROP_ACK success chime) and orange warning glow (`#FF9800`).
+  - 5-second green/red execution status feedback bar.
 - **Configuration & Local Backup (`MainActivity`)**:
-  - Configure Server URL, Long-Lived Access Token, Camera Entity ID, 3 Sensor Entity IDs, Units, Min/Max limits, MDI Icons, and 4 Button Entity IDs & safety locks.
-  - **JSON Backup & Restore**: Easily export and import your complete widget configuration locally.
+  - Configure Server URL, Long-Lived Access Token, layout presets, entities, units, MDI icons, and min/max limits.
+  - **JSON Backup & Restore**: Export and import complete widget configurations locally via Storage Access Framework (including layout mode).
 - **Android 14+ & One UI Local Network Routing**:
   - Automatically binds process requests to local Wi-Fi/Ethernet networks without failing local cleartext REST API calls.
 
@@ -45,7 +50,7 @@ Pre-compiled APK binaries are available on the [GitHub Releases](https://github.
 
 - **UI**: Jetpack Compose (App Settings) & Jetpack Glance (Home Screen Widget)
 - **Networking**: OkHttp (Home Assistant REST API `/api/states`, `/api/services`, `/api/camera_proxy`)
-- **Persistence**: SharedPreferences (`HaPreferences`) & Storage Access Framework (JSON Backup/Restore)
+- **Persistence**: SharedPreferences (`HaPreferences` with per-instance `appWidgetId` indexing) & Storage Access Framework
 - **Asynchronous Flow**: Kotlin Coroutines (`async` parallel fetching)
 
 ---
@@ -55,9 +60,9 @@ Pre-compiled APK binaries are available on the [GitHub Releases](https://github.
 1. Open the **Ha Polydash** app on your Android device.
 2. Enter your **Home Assistant Server URL** (e.g., `http://192.168.1.100:8123` or Nabu Casa URL).
 3. Paste a **Long-Lived Access Token** (generated from your HA Profile -> Security -> Long-Lived Access Tokens).
-4. Configure Entity IDs, MDI Icons, sensor ranges, and safety hold locks.
+4. Choose your preferred **Layout Preset** (Classic, 8-Buttons, or 6-Sensors) and configure entities/icons.
 5. Tap **Save & Verify Connection**.
-6. Add the **Ha Polydash** 4x2 widget to your Home Screen!
+6. Add the **Ha Polydash** widget to your Home Screen! (Use the `⚙️` gear on any widget instance to reconfigure it individually).
 
 ---
 
