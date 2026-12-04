@@ -642,6 +642,7 @@ class HaCompositeWidget : GlanceAppWidget() {
         val clean = mdi.lowercase().removePrefix("mdi:").trim()
         if (clean.isNotBlank()) {
             return when {
+                clean.contains("lightbulb") || clean.contains("light") || clean.contains("lamp") || clean.contains("bulb") -> "💡"
                 clean.contains("door-sliding") -> "🚪↔️"
                 clean.contains("door-open") -> "🚪🔓"
                 clean.contains("door") -> "🚪"
