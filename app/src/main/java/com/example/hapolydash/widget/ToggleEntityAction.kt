@@ -3,6 +3,8 @@ package com.example.hapolydash.widget
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.glance.GlanceId
@@ -42,10 +44,12 @@ class ToggleEntityAction : ActionCallback {
 
         if (isHold) {
             if (!prefs.isCurrentlyArmed(entityId)) {
-                // First tap: Arm the button & play arming sound (no rate-limited updateAll needed)
+                // First tap: Arm the button & play arming sound
                 prefs.setArmed(entityId, true)
                 playArmingSound()
-                Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(context, "⚠️ Tocca di nuovo entro 3s per confermare!", Toast.LENGTH_SHORT).show()
+                }
                 return
             } else {
                 // Second tap within window: Disarm and execute toggle!
