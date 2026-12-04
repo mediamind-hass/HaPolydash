@@ -688,7 +688,11 @@ class OpenConfigAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters
     ) {
-        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        val appWidgetId = parameters[KEY_WIDGET_ID] ?: try {
+            GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        } catch (_: Exception) {
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        }
         val intent = Intent(context, MainActivity::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
